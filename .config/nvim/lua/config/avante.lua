@@ -34,14 +34,15 @@ avante.setup({
 		use_cwd_as_project_root = false,
 		auto_focus_on_diff_view = false,
 		---@type boolean | string[] -- true: auto-approve all tools, false: normal prompts, string[]: auto-approve specific tools by name
-		auto_approve_tool_permissions = true, -- Default: auto-approve all tools (no prompts)
+		-- false: with true, Claude Code's ExitPlanMode was auto-approved without showing the plan
+		auto_approve_tool_permissions = true,
 		auto_check_diagnostics = true,
 		allow_access_to_git_ignored_files = false,
 		enable_fastapply = true, -- requires Morph + MORPH_API_KEY
 		include_generated_by_commit_line = false,
 		auto_add_current_file = false,
 		confirmation_ui_style = "inline_buttons",
-		acp_follow_agent_locations = true,
+		acp_follow_agent_locations = false,
 	},
 	rag_service = { -- RAG Service configuration
 		enabled = false, -- Enables the RAG service (see https://www.reddit.com/r/AI_Agents/comments/1ij4435/why_shouldnt_use_rag_for_your_ai_agents_and_what/)
