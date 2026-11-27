@@ -67,3 +67,12 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
 
 @RTK.md
+
+## Global memory
+
+Yash's standing preferences, for every project. Save new cross-project preferences here, not in project memory.
+
+@memory/working-style.md
+@memory/tickets-and-prs.md
+@memory/cedana-cross-repo.md
+@memory/local-machine.md
