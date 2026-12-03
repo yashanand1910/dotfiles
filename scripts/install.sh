@@ -222,6 +222,7 @@ step_agentd() {
     echo "$name" >"$conf/name"
     [ -s "$conf/token" ] || (umask 077 && openssl rand -hex 24 >"$conf/token")
     (cd "$DOTFILES/agentd" && go build -o ~/.local/bin/agentd .)
+    ~/.local/bin/agentd install-hooks # Claude Code tells agentd about every session
 
     cf=$(command -v cloudflared)
     if [ ! -s ~/.cloudflared/cert.pem ]; then
