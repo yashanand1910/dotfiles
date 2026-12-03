@@ -31,6 +31,14 @@ if command -v docker >/dev/null; then
 fi
 sudo rm -rf /root/.docker
 
+# Handy: agentd and its tunnel (deleted on Cloudflare too; the DNS record stays)
+if systemctl --user cat agentd >/dev/null 2>&1; then
+    systemctl --user disable --now agentd handy-tunnel
+    rm -f ~/.config/systemd/user/{agentd,handy-tunnel}.service
+fi
+[ ! -s ~/.cloudflared/cert.pem ] || cloudflared tunnel delete -f "handy-$(cat ~/.config/agentd/name)"
+rm -rf ~/.config/agentd ~/.cloudflared ~/.local/state/agentd ~/.local/bin/agentd
+
 # Keys and credentials
 gpgconf --kill all
 find ~/.ssh -mindepth 1 -maxdepth 1 ! -name authorized_keys -exec rm -rf {} +
@@ -53,7 +61,7 @@ sudo chsh -s /bin/bash "$USER"
 # System tooling
 sudo rm -rf /opt/nvim-linux-* /usr/local/go /usr/local/lib/dotfiles
 sudo rm -f /usr/local/bin/{nvim,go,fd,lazydocker,tree-sitter,kubectl,helm}
-pkgs=(gh nodejs k9s)
+pkgs=(gh nodejs k9s cloudflared)
 lists=(github-cli nodesource)
 keys=(/etc/apt/keyrings/githubcli-archive-keyring.gpg /etc/apt/keyrings/nodesource.gpg /usr/share/keyrings/nodesource.gpg)
 if [ ! -e "$STATE/had-docker" ]; then

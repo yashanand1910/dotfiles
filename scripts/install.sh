@@ -136,6 +136,16 @@ step_k8s() {
     rm -rf "$tmp"
 }
 
+# Publishes agentd at handy-<name>.yashanand.dev (see agentd/README.md)
+step_cloudflared() {
+    local tmp
+    tmp=$(mktemp -d)
+    curl -fsSL -o "$tmp/cloudflared.deb" \
+        "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-$(arch amd64 arm64).deb"
+    apt-get install -y "$tmp/cloudflared.deb"
+    rm -rf "$tmp"
+}
+
 step_zsh() {
     [ -d ~/.oh-my-zsh ] ||
         sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --skip-chsh --unattended --keep-zshrc
@@ -176,6 +186,104 @@ step_link() {
     for f in "$DOTFILES"/.claude/*.md; do
         link "$f" ~/.claude/"$(basename "$f")"
     done
+}
+
+# openrc_service <name> <command> <args>: a supervised service running as this user (beam)
+openrc_service() {
+    sudo tee /etc/init.d/"$1" >/dev/null <<EOF
+#!/sbin/openrc-run
+# Written by dotfiles scripts/install.sh agentd
+description="$1 for the Handy app"
+supervisor=supervise-daemon
+command="$2"
+command_args="$3"
+command_user="$USER"
+respawn_delay=3
+output_log=/var/log/$1.log
+error_log=/var/log/$1.log
+export HOME="$HOME"
+depend() { need net; }
+EOF
+    sudo chmod 755 /etc/init.d/"$1"
+    sudo rc-update add "$1" default
+    sudo rc-service "$1" restart
+}
+
+# agentd for the Handy app, published at https://handy-<name>.yashanand.dev through a
+# Cloudflare tunnel. Name: $AGENTD_NAME, else the last one used here, else the hostname.
+# Needs ~/.cloudflared/cert.pem (from the private image, or `cloudflared tunnel login`).
+# Safe to rerun: reuses the token and tunnel, rebuilds agentd and restarts it.
+step_agentd() {
+    local conf=~/.config/agentd name tunnel host id creds cf
+    mkdir -p "$conf" ~/.local/bin ~/.cloudflared
+    chmod 700 "$conf" ~/.cloudflared
+    name=${AGENTD_NAME:-$(cat "$conf/name" 2>/dev/null || hostname -s)}
+    echo "$name" >"$conf/name"
+    [ -s "$conf/token" ] || (umask 077 && openssl rand -hex 24 >"$conf/token")
+    (cd "$DOTFILES/agentd" && go build -o ~/.local/bin/agentd .)
+
+    cf=$(command -v cloudflared)
+    if [ ! -s ~/.cloudflared/cert.pem ]; then
+        echo "No ~/.cloudflared/cert.pem: run 'cloudflared tunnel login', then rerun this step" >&2
+        return 1
+    fi
+    tunnel=handy-$name
+    host=$tunnel.yashanand.dev
+    id=$("$cf" tunnel list --name "$tunnel" --output json | jq -r '.[0].id // empty')
+    [ -n "$id" ] || "$cf" tunnel create "$tunnel"
+    id=$("$cf" tunnel list --name "$tunnel" --output json | jq -r '.[0].id')
+    creds=~/.cloudflared/$id.json
+    [ -s "$creds" ] || "$cf" tunnel token --cred-file "$creds" "$tunnel"
+    "$cf" tunnel route dns --overwrite-dns "$tunnel" "$host"
+    cat >~/.cloudflared/handy.yml <<EOF
+tunnel: $id
+credentials-file: $creds
+ingress:
+  - hostname: $host
+    service: http://127.0.0.1:7787
+  - service: http_status:404
+EOF
+
+    if [ -d /run/systemd/system ]; then
+        local units=~/.config/systemd/user
+        mkdir -p "$units"
+        cat >"$units/agentd.service" <<EOF
+[Unit]
+Description=agentd: Claude sessions for the Handy app
+
+[Service]
+ExecStart=%h/.local/bin/agentd
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target
+EOF
+        cat >"$units/handy-tunnel.service" <<EOF
+[Unit]
+Description=Cloudflare tunnel to agentd ($host)
+After=network-online.target
+
+[Service]
+ExecStart=$cf --no-autoupdate tunnel --config %h/.cloudflared/handy.yml run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+EOF
+        sudo loginctl enable-linger "$USER" # keep running without a login session
+        systemctl --user daemon-reload
+        systemctl --user enable handy-tunnel agentd
+        systemctl --user restart handy-tunnel agentd
+    elif command -v openrc-run >/dev/null; then
+        openrc_service agentd "$HOME/.local/bin/agentd" ""
+        openrc_service handy-tunnel "$cf" "--no-autoupdate tunnel --config $HOME/.cloudflared/handy.yml run"
+    else
+        echo "No systemd or OpenRC: start ~/.local/bin/agentd and the tunnel yourself" >&2
+    fi
+
+    echo "Handy: add machine '$name', URL https://$host, token in $conf/token"
 }
 
 for s in "$@"; do

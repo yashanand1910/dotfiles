@@ -19,6 +19,7 @@ Feel free to use it. Everything except the private image works without my keys.
 | `.claude/` | Global Claude Code instructions (linked into `~/.claude`) |
 | `scripts/install.sh` | Installs the environment, one step at a time; used by both the image and hosts |
 | `scripts/bootstrap`, `scripts/nuke` | Set up / tear down an Ubuntu host |
+| `agentd/` | Server for [Handy](https://github.com/yashanand1910/handy), my iPhone/iPad app for Claude sessions (see its README) |
 | `scripts/` (rest) | Small desktop helpers (tmux, Hyprland, boot, browser) |
 | `Dockerfile`, `private.Dockerfile`, `entrypoint` | Dev images |
 | `update` | Commit, push, then build and push both images |
@@ -41,13 +42,15 @@ top of the script, and anything without a pin installs the latest release.
 | `tools` | ripgrep, fd, btop, lazydocker, tree-sitter CLI |
 | `gh` | GitHub CLI |
 | `k8s` | kubectl, k9s, helm |
+| `cloudflared` | Cloudflare tunnel client |
 | `zsh` | oh-my-zsh, zsh-autosuggestions, zsh-syntax-highlighting, zsh-claude-code, fzf |
 | `tmux` | tpm |
 | `rust` | rustup (stable) |
 | `claude` | Claude Code |
 | `link` | Symlinks this repo into `$HOME` (anything already there is moved to `*.bak`) |
+| `agentd` | Builds agentd and runs it, plus its Cloudflare tunnel, as services (see `agentd/README.md`) |
 
-The steps up to `k8s` run as root and the rest as your user.
+The steps up to `cloudflared` run as root and the rest as your user.
 
 ## Docker
 
@@ -93,6 +96,8 @@ checkout. `update` builds it with `$HOME` as the context, so these need to exist
 - `~/.ssh/`
 - `~/.gnupg/public.key` and `~/.gnupg/private.key`
 - `~/.oh-my-zsh/custom/env.zsh`
+- `~/.config/agentd/` and `~/.cloudflared/`: only agentd's `token`, `apns.p8` and `apns.env`,
+  and Cloudflare's `cert.pem`, whichever exist (see `agentd/README.md`)
 - `~/.claude/`: only `projects/` (per-project memory and session transcripts) and
   `history.jsonl` are copied. The login token and caches stay out, so run `claude` once to
   log in.
@@ -105,8 +110,11 @@ checkout. `update` builds it with `$HOME` as the context, so these need to exist
 and Claude Code memory/history out of the private image:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/yashanand1910/dotfiles/stable/scripts/bootstrap)
+bash <(curl -fsSL https://raw.githubusercontent.com/yashanand1910/dotfiles/stable/scripts/bootstrap) <name>
 ```
+
+- `<name>` is what the machine is called in Handy, and its agentd URL is
+  `https://handy-<name>.yashanand.dev`. It defaults to the hostname.
 
 - Run it as your own user; it uses sudo where it needs to.
 - If Docker isn't logged in, it asks for the Docker Hub password.
@@ -164,5 +172,6 @@ then run `:PlugInstall`.
 
 ## Publishing
 
-`./update` commits and pushes the repo. It then builds and pushes `yashanand1910/dev`,
+`./update` commits and pushes the repo. It works from any machine that `bootstrap` set up,
+which counts as the latest state. It then builds and pushes `yashanand1910/dev`,
 and builds and pushes `dev-private` on top of it.
