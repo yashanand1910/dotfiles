@@ -1,6 +1,7 @@
 # Handy (iPhone/iPad app for my Claude sessions)
 
 - **Pieces:** the app is `yashanand1910/handy` (SwiftUI, XcodeGen; CI on `main` uploads to TestFlight). Its server is `agentd/` in dotfiles: one per dev machine, reached at `https://handy-<name>.yashanand.dev` through a Cloudflare tunnel. Details and the API are in `agentd/README.md`.
+- **Checking app changes:** Linux can't build iOS, so push to a branch: CI compiles, and its `screens` job screenshots demo screens (`Handy/Demo.swift`, `-demo list|chat|busy`, light and dark). `gh run download <id> -R yashanand1910/handy -n screens` and look at them before shipping to `main`.
 - **New machine:** `scripts/bootstrap <name>` sets up agentd and the tunnel. Elsewhere, run `AGENTD_NAME=<name> scripts/install.sh agentd`. The app finds it by itself (every agentd lists all `handy-*` tunnels).
 - **Shared secrets come from the private image:** agentd's `token` (also built into the app as the handy repo's CI secret `AGENTD_TOKEN`), `apns.p8` and `apns.env`, and Cloudflare's `cert.pem`. When one changes, run `./update` from any bootstrapped machine.
 - **The instance is the source of truth (2026-12-03):** Handy and agentd were rebuilt on the dev instance after the original beam work was lost. Beam drops its local dotfiles changes and pulls.
