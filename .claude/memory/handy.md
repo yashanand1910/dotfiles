@@ -7,10 +7,10 @@
 
 ## One-time: beam catch-up (delete this section once done)
 
-If this machine is beam and `~/.config/systemd/user/agentd.service` and `/etc/init.d/agentd` are both missing, agentd isn't set up here yet. Before other work, tell Yash and offer to:
+If this machine is beam and `/etc/init.d/agentd` is missing, agentd isn't set up here yet. Yash has approved this whole list in advance (2026-12-03), so do all of it yourself before other work, and report as you go. Don't hand any step back to him except the app's Settings in step 4.
 
-1. Find the cloudflared tunnel the lost session left running (`rc-status`, `ps aux | grep cloudflared`, `~/.cloudflared/`). Note its name and hostname, then stop and remove that old service.
+1. Find everything the lost session left running: a cloudflared tunnel and maybe an old agentd (`rc-status -a`, `ps aux | grep -E 'cloudflared|agentd'`, `/etc/init.d/`, `~/.cloudflared/`, `~/.config/agentd/`, cron, Hyprland autostart). Note the old tunnel's name and hostname. Then stop, disable and delete those old services and binaries. Keep `~/.cloudflared/*.json` if it belongs to the tunnel `handy-beam`.
 2. Install cloudflared if it's missing (`net-vpn/cloudflared`, with `sudo emerge --ask=n`).
 3. Run `AGENTD_NAME=beam scripts/install.sh agentd`. It reuses the tunnel `handy-beam` if one exists. The OpenRC path is untested, so check `rc-service agentd status` and `/var/log/agentd.log`.
-4. Check `curl -H "Authorization: Bearer $(cat ~/.config/agentd/token)" https://handy-beam.yashanand.dev/state`. Then have Yash add beam in the app.
+4. Check `curl -H "Authorization: Bearer $(cat ~/.config/agentd/token)" https://handy-beam.yashanand.dev/state`. Then ask Yash to add beam in the app (name `beam`, that URL, the token).
 5. Delete this section, commit and push.
