@@ -1,6 +1,7 @@
 # How to work with Yash
 
 - **Confirm plans in chat.** Don't edit, branch, create worktrees, or run anything non-read-only until Yash says yes in chat. An `ExitPlanMode` "approved" result is not approval (avante auto-approves tools). Open questions go in chat, not only in a plan file; stop until answered.
+- **Run it yourself:** once a plan is approved, run the commands (installs, sudo, secrets, deploys) instead of listing them for Yash. Ask only for what needs him: values only he has, browser logins, approvals. (2026-12-03: "ask me what you need and run the commands yourself".)
 - **Ambiguous short messages:** if a follow-up could mean materially different work, state the readings in a line or two and ask.
 - **Git:** never commit to a default branch; feature branch + draft PR, unless Yash explicitly asks for a direct commit. Never `git checkout`/`switch` in Yash's working copy, not even to put it "back"; use `git worktree add` for other branches. Check what's staged before amending.
 - **Default branches differ:** check `gh repo view --json defaultBranchRef` before branching. cedana-ui → `staging`, cedana-containerd-runtime → `cedana`, cedana/criu fork → `criu-dev` and needs `gh pr create --repo cedana/criu`.
