@@ -1,16 +1,16 @@
 # Handy (iPhone/iPad app for my Claude sessions)
 
 - **Pieces:** the app is `yashanand1910/handy` (SwiftUI, XcodeGen; CI on `main` uploads to TestFlight). Its server is `agentd/` in dotfiles: one per dev machine, reached at `https://handy-<name>.yashanand.dev` through a Cloudflare tunnel. Details and the API are in `agentd/README.md`.
-- **New machine:** `scripts/bootstrap <name>` sets up agentd and the tunnel. Elsewhere, run `AGENTD_NAME=<name> scripts/install.sh agentd`. Then add the machine in the app's Settings, using the same name.
-- **Shared secrets come from the private image:** agentd's `token`, `apns.p8` and `apns.env`, and Cloudflare's `cert.pem`. When one changes, run `./update` from any bootstrapped machine.
+- **New machine:** `scripts/bootstrap <name>` sets up agentd and the tunnel. Elsewhere, run `AGENTD_NAME=<name> scripts/install.sh agentd`. The app finds it by itself (every agentd lists all `handy-*` tunnels).
+- **Shared secrets come from the private image:** agentd's `token` (also built into the app as the handy repo's CI secret `AGENTD_TOKEN`), `apns.p8` and `apns.env`, and Cloudflare's `cert.pem`. When one changes, run `./update` from any bootstrapped machine.
 - **The instance is the source of truth (2026-12-03):** Handy and agentd were rebuilt on the dev instance after the original beam work was lost. Beam drops its local dotfiles changes and pulls.
 
 ## One-time: beam catch-up (delete this section once done)
 
-If this machine is beam and `/etc/init.d/agentd` is missing, agentd isn't set up here yet. Yash has approved this whole list in advance (2026-12-03), so do all of it yourself before other work, and report as you go. Don't hand any step back to him except the app's Settings in step 4.
+If this machine is beam and `/etc/init.d/agentd` is missing, agentd isn't set up here yet. Yash has approved this whole list in advance (2026-12-03), so do all of it yourself before other work, and report as you go. Don't hand any step back to him.
 
 1. Find everything the lost session left running: a cloudflared tunnel and maybe an old agentd (`rc-status -a`, `ps aux | grep -E 'cloudflared|agentd'`, `/etc/init.d/`, `~/.cloudflared/`, `~/.config/agentd/`, cron, Hyprland autostart). Note the old tunnel's name and hostname. Then stop, disable and delete those old services and binaries. Keep `~/.cloudflared/*.json` if it belongs to the tunnel `handy-beam`.
 2. Install cloudflared if it's missing (`net-vpn/cloudflared`, with `sudo emerge --ask=n`).
 3. Run `AGENTD_NAME=beam scripts/install.sh agentd`. It reuses the tunnel `handy-beam` if one exists. The OpenRC path is untested, so check `rc-service agentd status` and `/var/log/agentd.log`.
-4. Check `curl -H "Authorization: Bearer $(cat ~/.config/agentd/token)" https://handy-beam.yashanand.dev/state`. Then ask Yash to add beam in the app (name `beam`, that URL, the token).
+4. Check `curl -H "Authorization: Bearer $(cat ~/.config/agentd/token)" https://handy-beam.yashanand.dev/state`. The app picks beam up by itself.
 5. Delete this section, commit and push.
