@@ -153,7 +153,6 @@ local plugins = {
 	-- ANSI colorizer for text (used for DAP console filetype)
 	{
 		"m00qek/baleia.nvim",
-		version = "*",
 		config = function()
 			vim.g.baleia = require("baleia").setup({})
 
@@ -345,7 +344,9 @@ local plugins = {
 		},
 	},
 	{
-		"avante-corp/avante.nvim",
+		-- Fork until https://github.com/avante-corp/avante.nvim/pull/3472 merges
+		"yashanand1910/avante.nvim",
+		branch = "fix/sidebar-keep-chat-on-refresh",
 		build = "make",
 		event = "VeryLazy",
 		dependencies = {

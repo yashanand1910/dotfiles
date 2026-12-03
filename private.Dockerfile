@@ -29,6 +29,8 @@ for p in projects history.jsonl; do
     [ ! -e /tmp/claude/$p ] || sudo cp -r /tmp/claude/$p .claude/
 done
 sudo chown -R ${USER}:${USER} .claude
+# Fold other machines' project folders (-home-<user>-code-X) into this user's names
+code/dotfiles/scripts/claude-projects
 EOT
 
 # Handy: agentd's shared token and APNs key, and the Cloudflare login (cert.pem) that lets

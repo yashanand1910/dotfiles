@@ -1,0 +1,73 @@
+#!/bin/bash
+# Claude Code keeps each project's memory and transcripts in ~/.claude/projects under a
+# name built from its absolute path (/home/<user>/code/X -> -home-<user>-code-X), so the
+# same repo gets a different folder on every machine with a different user. Projects
+# always live in ~/code, so fold every -home-<user>-code-X into -home-yashanand-code-X
+# and point this user's name at it with a symlink.
+#
+# Usage: claude-projects [projects dir]   (default ~/.claude/projects)
+set -euo pipefail
+
+dir=${1:-$HOME/.claude/projects}
+[ -d "$dir" ] || exit 0
+cd "$dir"
+
+key() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/-/g'; }
+canon=$(key /home/yashanand)-code-
+mine=$(key "$HOME")-code-
+
+# Move everything from $1 into $2 without overwriting; MEMORY.md gains missing index lines.
+# Anything that can't move (same name, different content) stays in $1.
+merge() {
+    local src=$1 dst=$2 f name line
+    mkdir -p "$dst"
+    for f in "$src"/* "$src"/.[!.]*; do
+        [ -e "$f" ] || continue
+        name=$(basename -- "$f")
+        if [ "$name" = memory ] && [ -d "$f" ]; then
+            mkdir -p "$dst/memory"
+            for m in "$f"/*; do
+                [ -e "$m" ] || continue
+                if [ "$(basename -- "$m")" = MEMORY.md ]; then
+                    touch "$dst/memory/MEMORY.md"
+                    while IFS= read -r line || [ -n "$line" ]; do
+                        [ -z "$line" ] || grep -qxF -- "$line" "$dst/memory/MEMORY.md" ||
+                            printf '%s\n' "$line" >>"$dst/memory/MEMORY.md"
+                    done <"$m"
+                    rm -- "$m"
+                elif [ ! -e "$dst/memory/$(basename -- "$m")" ]; then
+                    mv -- "$m" "$dst/memory/"
+                elif cmp -s -- "$m" "$dst/memory/$(basename -- "$m")"; then
+                    rm -- "$m"
+                fi
+            done
+        elif [ ! -e "$dst/$name" ]; then
+            mv -- "$f" "$dst/"
+        fi
+    done
+    find "$src" -depth -type d -empty -delete
+    if [ -e "$src" ]; then
+        echo "claude-projects: kept $src, these differ from $dst:" >&2
+        find "$src" -type f >&2
+    fi
+}
+
+for d in -home-*-code-*; do
+    [ -e "$d" ] || [ -L "$d" ] || continue
+    [[ $d == "$canon"* ]] && continue
+    [[ $d =~ ^-home-[A-Za-z0-9_]+-code-(.+)$ ]] || continue
+    if [ -L "$d" ]; then
+        # Another machine's alias (e.g. copied into the image); this one is recreated below
+        rm -- "$d"
+    else
+        merge "./$d" "./$canon${BASH_REMATCH[1]}"
+    fi
+done
+
+if [ "$mine" != "$canon" ]; then
+    for d in "$canon"*; do
+        [ -d "$d" ] || continue
+        alias=$mine${d#"$canon"}
+        [ -e "$alias" ] || ln -s -- "$d" "$alias"
+    done
+fi

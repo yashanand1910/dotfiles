@@ -186,6 +186,7 @@ step_link() {
     for f in "$DOTFILES"/.claude/*.md; do
         link "$f" ~/.claude/"$(basename "$f")"
     done
+    "$DOTFILES/scripts/claude-projects"
 }
 
 # openrc_service <name> <command> <args>: a supervised service running as this user (beam)

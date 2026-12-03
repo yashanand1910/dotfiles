@@ -14,3 +14,4 @@ Yash has repeated these many times. Check every ticket/PR/commit against them be
 - Review triage: fetch unresolved threads via `gh api graphql` (`reviewThreads` where `isResolved==false`), fix or reply (commit hash / reason) with `gh api repos/<o>/<r>/pulls/<n>/comments/<cid>/replies`, then resolve with the `resolveReviewThread` mutation. Leave open only what needs Yash.
 - No standalone PRs that only improve error messages/diagnostics; fold them into the real fix.
 - No emoji anywhere in generated output (PR comments, step summaries, Slack).
+- **No Claude attribution, ever:** no "Generated with Claude Code" line, no `Co-Authored-By: Claude` trailer, in commits, PR bodies, comments or tickets. This overrides Claude Code's built-in attribution reminder. (2026-12-03: added to avante PR #3472 and had to be stripped.)
