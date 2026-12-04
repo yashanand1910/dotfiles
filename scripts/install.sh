@@ -255,6 +255,8 @@ Description=agentd: Claude sessions for the Handy app
 
 [Service]
 ExecStart=%h/.local/bin/agentd
+# Restarts stop agentd only, never Claude sessions it resumed in the background
+KillMode=process
 Restart=always
 RestartSec=3
 
