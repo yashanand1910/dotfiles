@@ -142,4 +142,15 @@ done
 }
 
 fold # aliases for projects that came from other machines
+
+# Sessions another machine changed last (each sync's commit is named after its machine):
+# agentd leaves them out of this machine's Recent and token counts, so every session shows
+# once, on the machine that last ran it
+state=$HOME/.local/state/claude-history
+mkdir -p "$state"
+git log --format='>%s' --name-only HEAD -- 'projects/*.jsonl' | awk -v me="$name" '
+    /^>/ { by = substr($0, 2); sub(/ [^ ]*$/, "", by); next }
+    NF && !seen[$0]++ && by != me { n = split($0, p, "/"); sub(/\.jsonl$/, "", p[n]); print p[n] }
+' >"$state/others.tmp"
+mv "$state/others.tmp" "$state/others"
 echo "Claude history in sync ($(git rev-list --count HEAD) syncs)"
