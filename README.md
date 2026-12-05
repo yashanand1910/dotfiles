@@ -49,6 +49,7 @@ top of the script, and anything without a pin installs the latest release.
 | `rust` | rustup (stable) |
 | `claude` | Claude Code |
 | `link` | Symlinks this repo into `$HOME` (anything already there is moved to `*.bak`) |
+| `claude-history` | Syncs Claude Code project memory, transcripts and prompt history with every machine (see Claude history) |
 | `agentd` | Builds agentd and runs it, plus its Cloudflare tunnel, as services (see `agentd/README.md`) |
 
 The steps up to `cloudflared` run as root and the rest as your user.
@@ -99,16 +100,13 @@ checkout. `update` builds it with `$HOME` as the context, so these need to exist
 - `~/.oh-my-zsh/custom/env.zsh`
 - `~/.config/agentd/` and `~/.cloudflared/`: only agentd's `token`, `apns.p8` and `apns.env`,
   and Cloudflare's `cert.pem`, whichever exist (see `agentd/README.md`)
-- `~/.claude/`: only `projects/` (per-project memory and session transcripts) and
-  `history.jsonl` are copied. The login token and caches stay out, so run `claude` once to
-  log in.
 - `GITHUB_KEY` and `DOCKERHUB_KEY` in the environment (passed as build secrets, so they
   don't show up in `docker history`)
 
 ## Ubuntu host
 
-`scripts/bootstrap` runs the same install steps as the image, then copies my keys, logins
-and Claude Code memory/history out of the private image:
+`scripts/bootstrap` runs the same install steps as the image, copies my keys and logins out
+of the private image, then syncs Claude Code history (see Claude history below):
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/yashanand1910/dotfiles/stable/scripts/bootstrap) <name>
@@ -177,6 +175,23 @@ then run `:PlugInstall`.
 then builds and pushes `yashanand1910/dev`, and `dev-private` on top of it. Any machine can
 run it (an Ubuntu host, or beam on Gentoo) and the images come out the same: `dev` is built
 from the commit, not the working tree, and it stops before building if a secret
-`dev-private` needs is missing. Only the Claude history in `dev-private` is the building
-machine's own. Uncommitted changes may be another session's: in a terminal it asks before
-committing them, otherwise it stops.
+`dev-private` needs is missing. Uncommitted changes may be another session's: in a terminal
+it asks before committing them, otherwise it stops.
+
+## Claude history
+
+Global memory and instructions (`.claude/`) are in this repo. Each project's memory, the
+session transcripts and the prompt history (`~/.claude/projects`, `~/.claude/history.jsonl`)
+sync through the private repo `yashanand1910/claude-history` instead: `scripts/claude-history`
+(the `claude-history` step) commits this machine's, merges every other machine's and pushes.
+Upgrades, bootstrap and spawns from Handy run it, so a machine is caught up with everything
+the others had at their last upgrade. Nothing syncs in the background.
+
+- Merges never drop anything: transcripts and the prompt history only grow, so both sides'
+  lines are kept, and so are both sides of a memory file edited on two machines. Deletions
+  sync.
+- Project folders are named after paths, and the home differs (`/home/yashanand` in the
+  image, `/home/ubuntu` on EC2, beam's own). Every `/home/<user>/...` project folds into the
+  `/home/yashanand/...` one, which is what's synced; this machine's names link to it.
+- Files over 95 MB stay local (GitHub refuses 100 MB); the sync lists them.
+- Its git repo is `~/.local/share/claude-history`, with `~/.claude` as the work tree.

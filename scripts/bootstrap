@@ -60,11 +60,6 @@ for p in .ssh .gnupg/public.key .gnupg/private.key .oh-my-zsh/custom/env.zsh .co
     mkdir -p "$tmp/$(dirname "$p")"
     sudo docker cp "$cid:$IMAGE_HOME/$p" "$tmp/$p"
 done
-# Claude Code memory and history (absent from images built before they were added)
-for p in .claude/projects .claude/history.jsonl; do
-    mkdir -p "$tmp/.claude"
-    sudo docker cp "$cid:$IMAGE_HOME/$p" "$tmp/$p" || true
-done
 # Handy: agentd's token and APNs key, and the Cloudflare login that creates tunnels
 for p in .config/agentd/token .config/agentd/apns.p8 .config/agentd/apns.env .cloudflared/cert.pem; do
     mkdir -p "$tmp/$(dirname "$p")"
@@ -90,17 +85,12 @@ mkdir -p ~/.config ~/.docker
 cp -rT "$tmp/.config/gh" ~/.config/gh
 cp "$tmp/.docker/config.json" ~/.docker/config.json
 
-# Merge into whatever Claude data this host already has, keeping its own copies
-mkdir -p ~/.claude
-[ ! -d "$tmp/.claude/projects" ] || cp -r --update=none "$tmp/.claude/projects" ~/.claude/
-[ ! -f "$tmp/.claude/history.jsonl" ] || [ -e ~/.claude/history.jsonl ] || cp "$tmp/.claude/history.jsonl" ~/.claude/
-
 mkdir -p ~/.config/agentd ~/.cloudflared
 chmod 700 ~/.config/agentd ~/.cloudflared
 cp -rT "$tmp/.config/agentd" ~/.config/agentd
 cp -rT "$tmp/.cloudflared" ~/.cloudflared
 
-"$INSTALL" link
+"$INSTALL" link claude-history
 git -C "$DOTFILES" remote set-url origin "git@github.com:$REPO.git"
 sudo chsh -s "$(command -v zsh)" "$USER"
 

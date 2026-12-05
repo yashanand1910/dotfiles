@@ -1,0 +1,145 @@
+#!/bin/bash
+# Syncs Claude Code's project memory, session transcripts and prompt history (~/.claude) with
+# every other machine, through the private repo yashanand1910/claude-history. Run by
+# scripts/upgrade (install.sh step claude-history), so each upgrade leaves this machine with
+# everything the others had at their last upgrade, and theirs with this one's from now on.
+# (Global memory and CLAUDE.md are in dotfiles.)
+#
+# Claude Code names a project's folder after its path (/home/<user>/code/X becomes
+# -home-<user>-code-X), and the user differs: yashanand in the image, ubuntu on EC2, another
+# on beam. So every -home-<user>... folder is folded into -home-yashanand..., which is what
+# the repo holds, and this machine's own names are symlinks to those.
+#
+# Merging never loses anything: transcripts and history.jsonl only grow, so both sides' lines
+# are kept (a transcript chains its lines by id, so their order doesn't matter), and so are
+# both sides of memory a conflicting edit. Deletions sync too.
+
+set -euo pipefail
+
+REMOTE=${CLAUDE_HISTORY_REMOTE:-git@github.com:yashanand1910/claude-history.git}
+CANON=/home/yashanand
+MAX_SIZE=$((95 << 20)) # GitHub refuses files over 100 MB
+
+claude=$HOME/.claude
+export GIT_DIR=$HOME/.local/share/claude-history GIT_WORK_TREE=$claude
+mkdir -p "$claude/projects"
+git() { command git -c commit.gpgsign=false -c user.name="Yash Anand" -c user.email=yashanand1910@gmail.com "$@"; }
+key() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/-/g'; }
+canon=$(key "$CANON")
+mine=$(key "$HOME")
+
+# Move everything from $1 into $2 without overwriting; MEMORY.md gains missing index lines.
+# Anything that can't move (same name, different content) stays in $1.
+merge() {
+    local src=$1 dst=$2 f m name line
+    mkdir -p "$dst"
+    for f in "$src"/* "$src"/.[!.]*; do
+        [ -e "$f" ] || continue
+        name=$(basename -- "$f")
+        if [ "$name" = memory ] && [ -d "$f" ]; then
+            mkdir -p "$dst/memory"
+            for m in "$f"/*; do
+                [ -e "$m" ] || continue
+                if [ "$(basename -- "$m")" = MEMORY.md ]; then
+                    touch "$dst/memory/MEMORY.md"
+                    while IFS= read -r line || [ -n "$line" ]; do
+                        [ -z "$line" ] || grep -qxF -- "$line" "$dst/memory/MEMORY.md" ||
+                            printf '%s\n' "$line" >>"$dst/memory/MEMORY.md"
+                    done <"$m"
+                    rm -- "$m"
+                elif [ ! -e "$dst/memory/$(basename -- "$m")" ]; then
+                    mv -- "$m" "$dst/memory/"
+                elif cmp -s -- "$m" "$dst/memory/$(basename -- "$m")"; then
+                    rm -- "$m"
+                fi
+            done
+        elif [ ! -e "$dst/$name" ]; then
+            mv -- "$f" "$dst/"
+        fi
+    done
+    find "$src" -depth -type d -empty -delete
+    if [ -e "$src" ]; then
+        echo "claude-history: kept $src, these differ from $dst:" >&2
+        find "$src" -type f >&2
+    fi
+}
+
+# Fold every other user's -home-<user>... folder into -home-yashanand..., then point this
+# user's names at the folded ones
+fold() {
+    local d rest
+    cd "$claude/projects"
+    for d in -home-*; do
+        [ -e "$d" ] || [ -L "$d" ] || continue
+        [[ $d =~ ^-home-([A-Za-z0-9_]+)(-.*)?$ ]] || continue
+        [ "-home-${BASH_REMATCH[1]}" != "$canon" ] || continue
+        rest=${BASH_REMATCH[2]}
+        if [ -L "$d" ]; then
+            rm -- "$d" # an alias, recreated below
+        else
+            merge "./$d" "./$canon$rest"
+        fi
+    done
+    if [ "$mine" != "$canon" ]; then
+        for d in "$canon" "$canon"-*; do
+            [ -d "$d" ] && [ ! -L "$d" ] || continue
+            [ -e "$mine${d#"$canon"}" ] || ln -s -- "$d" "$mine${d#"$canon"}"
+        done
+    fi
+    cd - >/dev/null
+}
+
+fold
+
+if [ ! -d "$GIT_DIR" ]; then
+    mkdir -p "$(dirname "$GIT_DIR")"
+    git init -q -b main
+    git remote add origin "$REMOTE"
+fi
+# Only the folded projects and the prompt history; never the login, settings or caches
+cat >"$GIT_DIR/info/exclude" <<EOF
+/*
+!/history.jsonl
+!/projects/
+/projects/*
+!/projects/$canon/
+!/projects/$canon-*/
+EOF
+find "$claude/projects" -type f -size +$((MAX_SIZE >> 20))M -printf '/projects/%P\n' >>"$GIT_DIR/info/exclude"
+grep '^/projects/.*/' "$GIT_DIR/info/exclude" | sed 's/^/claude-history: too big to sync: /' >&2 || true
+cat >"$GIT_DIR/info/attributes" <<EOF
+*.jsonl merge=union
+*.md merge=union
+EOF
+
+name=$(cat ~/.config/agentd/name 2>/dev/null || hostname -s)
+
+# Commit, merge the others' and push; again if another machine pushed in between (or a
+# running session wrote to a file the merge changes)
+for try in 1 2 3; do
+    git add -A
+    git diff --cached --quiet || git commit -q -m "$name $(date -u +%FT%TZ)"
+    git fetch -q origin
+    if git rev-parse -q --verify origin/main >/dev/null; then
+        if ! git merge -q --no-edit --allow-unrelated-histories -X ours origin/main; then
+            if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+                # What -X ours can't settle (one side deleted, the other changed): keep the file
+                git diff --name-only --diff-filter=U -z | xargs -0 -r git add --
+                git commit -q --no-edit
+            else
+                continue # refused to start: local changes since the commit above
+            fi
+        fi
+    fi
+    if git push -q origin main; then
+        synced=1
+        break
+    fi
+done
+[ -n "${synced:-}" ] || {
+    echo "claude-history: couldn't sync, try again" >&2
+    exit 1
+}
+
+fold # aliases for projects that came from other machines
+echo "Claude history in sync ($(git rev-list --count HEAD) syncs)"

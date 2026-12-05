@@ -4,7 +4,7 @@
 #
 # Usage: install.sh <step>...
 #   root steps: packages docker-cli docker-engine nvidia nvim node go tools gh k8s
-#   user steps: zsh tmux rust claude link
+#   user steps: zsh tmux rust claude link claude-history
 
 set -euo pipefail
 
@@ -198,7 +198,12 @@ step_link() {
     for f in "$DOTFILES"/.claude/*.md; do
         link "$f" ~/.claude/"$(basename "$f")"
     done
-    "$DOTFILES/scripts/claude-projects"
+}
+
+# Claude Code's project memory, transcripts and prompt history, synced with every machine
+# through the private repo yashanand1910/claude-history (needs the GitHub SSH key)
+step_claude-history() {
+    "$DOTFILES/scripts/claude-history"
 }
 
 # openrc_service <name> <command> <args>: a supervised service running as this user (beam)

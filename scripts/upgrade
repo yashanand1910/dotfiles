@@ -12,7 +12,7 @@ DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 install=$DOTFILES/scripts/install.sh
 
 root=()
-user=(zsh tmux rust claude link)
+user=(zsh tmux rust claude link claude-history)
 if command -v apt-get >/dev/null && { sudo -n true 2>/dev/null || [ -t 0 ]; }; then
     root=(packages nvim node go tools gh k8s cloudflared)
 fi

@@ -21,18 +21,6 @@ docker login -u yashanand1910 --password-stdin < /run/secrets/dockerhub_key
 gh auth login -h github.com -p ssh --skip-ssh-key --with-token < /run/secrets/github_key
 EOT
 
-# Claude Code memory (projects/*/memory), session transcripts and prompt history.
-# Bind-mounted so the rest of ~/.claude (login token, caches) stays out of the image
-RUN --mount=type=bind,source=.claude,target=/tmp/claude <<EOT
-set -eux
-for p in projects history.jsonl; do
-    [ ! -e /tmp/claude/$p ] || sudo cp -r /tmp/claude/$p .claude/
-done
-sudo chown -R ${USER}:${USER} .claude
-# Fold other machines' project folders (-home-<user>-code-X) into this user's names
-code/dotfiles/scripts/claude-projects
-EOT
-
 # Handy: agentd's shared token and APNs key, and the Cloudflare login (cert.pem) that lets
 # bootstrap create a tunnel per machine. Per-machine tunnel credentials stay out
 RUN --mount=type=bind,source=.config/agentd,target=/tmp/agentd \
