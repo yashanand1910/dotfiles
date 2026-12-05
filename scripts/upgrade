@@ -35,3 +35,7 @@ if ! command -v apt-get >/dev/null; then
     docker buildx version >/dev/null 2>&1 || missing+=(docker-buildx)
     [ ${#missing[@]} -eq 0 ] || echo "Missing here (install them with the package manager): ${missing[*]}"
 fi
+
+# The commit now applied here: agentd reports "not applied" once a pull moves HEAD past it
+mkdir -p ~/.local/state/dotfiles
+git -C "$DOTFILES" rev-parse HEAD >~/.local/state/dotfiles/applied
