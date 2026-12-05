@@ -90,10 +90,10 @@ chmod 700 ~/.config/agentd ~/.cloudflared
 cp -rT "$tmp/.config/agentd" ~/.config/agentd
 cp -rT "$tmp/.cloudflared" ~/.cloudflared
 
-"$INSTALL" link claude-history
+"$INSTALL" link nvim-plugins claude-history
 git -C "$DOTFILES" remote set-url origin "git@github.com:$REPO.git"
 sudo chsh -s "$(command -v zsh)" "$USER"
 
 "$INSTALL" agentd || echo "agentd setup failed; fix it, then rerun: $INSTALL agentd" >&2
 
-echo "Done. Log out and back in (for zsh and the docker group), then start nvim once to install plugins."
+echo "Done. Log out and back in (for zsh and the docker group)."

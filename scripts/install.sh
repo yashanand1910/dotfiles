@@ -4,7 +4,7 @@
 #
 # Usage: install.sh <step>...
 #   root steps: packages docker-cli docker-engine nvidia nvim node go tools gh k8s
-#   user steps: zsh tmux rust claude link claude-history
+#   user steps: zsh tmux rust claude link nvim-plugins claude-history
 
 set -euo pipefail
 
@@ -198,6 +198,12 @@ step_link() {
     for f in "$DOTFILES"/.claude/*.md; do
         link "$f" ~/.claude/"$(basename "$f")"
     done
+}
+
+# nvim's plugins (lazy.nvim), installed and built now rather than on the first nvim, which
+# Handy starts for a new chat and gives up on while plugins install. Updates them on reruns.
+step_nvim-plugins() {
+    PATH=$HOME/.cargo/bin:$HOME/.local/bin:$PATH nvim --headless "+Lazy! sync" +qa
 }
 
 # Claude Code's project memory, transcripts and prompt history, synced with every machine

@@ -49,6 +49,7 @@ top of the script, and anything without a pin installs the latest release.
 | `rust` | rustup (stable) |
 | `claude` | Claude Code |
 | `link` | Symlinks this repo into `$HOME` (anything already there is moved to `*.bak`) |
+| `nvim-plugins` | Installs and builds nvim's plugins (and updates them on reruns), so the first nvim doesn't have to |
 | `claude-history` | Syncs Claude Code project memory, transcripts and prompt history with every machine (see Claude history) |
 | `agentd` | Builds agentd and runs it, plus its Cloudflare tunnel, as services (see `agentd/README.md`) |
 
