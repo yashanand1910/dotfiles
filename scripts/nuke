@@ -31,7 +31,7 @@ if command -v docker >/dev/null; then
 fi
 sudo rm -rf /root/.docker
 
-# Handy: agentd and its tunnel (deleted on Cloudflare too; the DNS record stays)
+# Handy: agentd and its tunnel (deleted on Cloudflare too; Terminate in Handy also deletes its DNS record)
 if systemctl --user cat agentd >/dev/null 2>&1; then
     systemctl --user disable --now agentd handy-tunnel
     rm -f ~/.config/systemd/user/{agentd,handy-tunnel}.service
