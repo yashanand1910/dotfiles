@@ -344,9 +344,7 @@ local plugins = {
 		},
 	},
 	{
-		-- Fork until https://github.com/avante-corp/avante.nvim/pull/3472 merges
-		"yashanand1910/avante.nvim",
-		branch = "fix/sidebar-keep-chat-on-refresh",
+		"avante-corp/avante.nvim",
 		build = "make",
 		event = "VeryLazy",
 		dependencies = {
