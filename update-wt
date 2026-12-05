@@ -1,6 +1,21 @@
 #!/bin/bash
+# Commits and pushes this checkout's config. Uncommitted changes may be another session's work
+# in progress, so it shows them and asks first.
 
-git pull
-git add .
-git commit -m "Update config on $(date)"
-git push || true
+set -euo pipefail
+
+main() {
+    cd "$(dirname "$0")"
+    if [ -n "$(git status --porcelain)" ]; then
+        git status --short
+        read -rp "Commit and push these as yours? [y/N] " yes
+        [ "$yes" = y ] || exit 1
+        git add -A
+        git commit -m "Update config on $(date)"
+    fi
+    git pull --rebase
+    git push
+}
+
+main "$@"
+exit
