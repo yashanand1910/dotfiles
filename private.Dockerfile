@@ -22,15 +22,16 @@ gh auth login -h github.com -p ssh --skip-ssh-key --with-token < /run/secrets/gi
 EOT
 
 # Handy: agentd's shared token and APNs key, and the Cloudflare login (cert.pem) that lets
-# bootstrap create a tunnel per machine. Per-machine tunnel credentials stay out
+# bootstrap create a tunnel per machine. Per-machine tunnel credentials stay out. The mounts
+# are root's (mode 700), so even checking for a file needs sudo
 RUN --mount=type=bind,source=.config/agentd,target=/tmp/agentd \
     --mount=type=bind,source=.cloudflared,target=/tmp/cloudflared <<EOT
 set -eux
 mkdir -p -m 700 .config/agentd .cloudflared
 for f in token apns.p8 apns.env; do
-    [ ! -e /tmp/agentd/$f ] || sudo install -m 600 -o ${USER} -g ${USER} /tmp/agentd/$f .config/agentd/
+    ! sudo test -e /tmp/agentd/$f || sudo install -m 600 -o ${USER} -g ${USER} /tmp/agentd/$f .config/agentd/
 done
-[ ! -e /tmp/cloudflared/cert.pem ] || sudo install -m 600 -o ${USER} -g ${USER} /tmp/cloudflared/cert.pem .cloudflared/
+! sudo test -e /tmp/cloudflared/cert.pem || sudo install -m 600 -o ${USER} -g ${USER} /tmp/cloudflared/cert.pem .cloudflared/
 EOT
 
 # Replace the copied dotfiles with a real checkout (symlinks keep pointing here)

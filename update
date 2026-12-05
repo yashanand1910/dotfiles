@@ -49,7 +49,7 @@ main() {
     # PLATFORMS="linux/amd64,linux/arm64"
     local platforms=linux/amd64 context
     context=$(mktemp -d)
-    trap 'rm -rf "$context"' EXIT
+    trap "rm -rf -- '$context'" EXIT # expanded now: the trap runs after main returns
     git archive HEAD | tar -x -C "$context"
 
     echo "==> Build dev"
