@@ -1,0 +1,37 @@
+#!/bin/bash
+# Brings this machine up to date with the checked-out dotfiles: the install.sh steps it can
+# run here, then agentd. Used by ./update and Handy's Update. With --steps, lists them.
+#
+# Ubuntu runs every step (the root ones need sudo: passwordless, or a terminal to ask in).
+# Elsewhere (beam: Gentoo) packages belong to the system's package manager: only the user
+# steps run, and it lists the tools that are missing.
+
+set -euo pipefail
+
+DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
+install=$DOTFILES/scripts/install.sh
+
+root=()
+user=(zsh tmux rust claude link)
+if command -v apt-get >/dev/null && { sudo -n true 2>/dev/null || [ -t 0 ]; }; then
+    root=(packages nvim node go tools gh k8s cloudflared)
+fi
+# Only where agentd is already set up (scripts/bootstrap, or `install.sh agentd`)
+[ ! -s ~/.config/agentd/name ] || user+=(agentd)
+
+if [ "${1:-}" = --steps ]; then
+    echo "${root[@]}" "${user[@]}"
+    exit
+fi
+
+[ ${#root[@]} -eq 0 ] || sudo "$install" "${root[@]}"
+DOTFILES=$DOTFILES "$install" "${user[@]}"
+
+if ! command -v apt-get >/dev/null; then
+    missing=()
+    for c in git zsh tmux jq cmake nvim node go rg fd btop gh kubectl k9s helm cloudflared docker tree-sitter lazydocker; do
+        command -v "$c" >/dev/null || missing+=("$c")
+    done
+    docker buildx version >/dev/null 2>&1 || missing+=(docker-buildx)
+    [ ${#missing[@]} -eq 0 ] || echo "Missing here (install them with the package manager): ${missing[*]}"
+fi

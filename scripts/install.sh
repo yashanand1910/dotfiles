@@ -163,12 +163,24 @@ step_tmux() {
 }
 
 # Also needed by pipeline.nvim's build (cargo)
+# Updates rustup's toolchain where it has one; leaves a system Rust (beam: Portage's) alone
 step_rust() {
-    curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path
+    if [ -x ~/.cargo/bin/rustup ]; then
+        ~/.cargo/bin/rustup update
+    elif command -v cargo >/dev/null; then
+        echo "Rust comes from the system here"
+    else
+        curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path
+    fi
 }
 
+# The installer also updates its own install; a claude installed some other way updates itself
 step_claude() {
-    curl -fsSL https://claude.ai/install.sh | bash
+    if command -v claude >/dev/null && [ ! -x ~/.local/bin/claude ]; then
+        claude update
+    else
+        curl -fsSL https://claude.ai/install.sh | bash
+    fi
 }
 
 step_link() {

@@ -19,10 +19,11 @@ Feel free to use it. Everything except the private image works without my keys.
 | `.claude/` | Global Claude Code instructions (linked into `~/.claude`) |
 | `scripts/install.sh` | Installs the environment, one step at a time; used by both the image and hosts |
 | `scripts/bootstrap`, `scripts/nuke` | Set up / tear down an Ubuntu host |
+| `scripts/upgrade` | Bring a set-up machine up to date (Ubuntu: every install step; elsewhere the user steps, listing missing tools) |
 | `agentd/` | Server for [Handy](https://github.com/yashanand1910/handy), my iPhone/iPad app for Claude sessions (see its README) |
 | `scripts/` (rest) | Small desktop helpers (tmux, Hyprland, boot, browser) |
 | `Dockerfile`, `private.Dockerfile`, `entrypoint` | Dev images |
-| `update` | Commit, push, then build and push both images |
+| `update` | Pull, upgrade this machine, then build and push both images |
 | `gentoo/`, `etc/` | Kernel config, `make.conf`, OpenRC hooks |
 | `archive/` | Configs I no longer use (i3, alacritty, wezterm, ...) |
 
@@ -172,6 +173,10 @@ then run `:PlugInstall`.
 
 ## Publishing
 
-`./update` commits and pushes the repo. It works from any machine that `bootstrap` set up,
-which counts as the latest state. It then builds and pushes `yashanand1910/dev`,
-and builds and pushes `dev-private` on top of it.
+`./update` pulls and pushes the repo, brings the machine up to date with `scripts/upgrade`,
+then builds and pushes `yashanand1910/dev`, and `dev-private` on top of it. Any machine can
+run it (an Ubuntu host, or beam on Gentoo) and the images come out the same: `dev` is built
+from the commit, not the working tree, and it stops before building if a secret
+`dev-private` needs is missing. Only the Claude history in `dev-private` is the building
+machine's own. Uncommitted changes may be another session's: in a terminal it asks before
+committing them, otherwise it stops.
