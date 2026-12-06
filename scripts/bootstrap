@@ -75,7 +75,7 @@ ssh-keygen -F github.com >/dev/null || ssh-keyscan github.com >>~/.ssh/known_hos
 
 gpg --batch --import "$tmp/.gnupg/public.key"
 gpg --batch --import "$tmp/.gnupg/private.key"
-# Keep the key files too: ./update builds the private image from them
+# Keep the key files too: ./publish builds the private image from them
 cp "$tmp/.gnupg/public.key" "$tmp/.gnupg/private.key" ~/.gnupg/
 chmod 600 ~/.gnupg/private.key
 printf "5\ny\n" | gpg --batch --yes --command-fd 0 --edit-key "$(gpg --list-secret-keys --keyid-format LONG | grep sec | awk '{print $2}' | cut -d'/' -f2)" trust quit

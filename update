@@ -1,70 +1,55 @@
 #!/bin/bash
-# Brings this machine up to date, then builds and pushes the dev and dev-private images from
-# it. Any machine can: the images come out the same everywhere, because dev is built from the
-# commit (not the working tree) and dev-private adds the shared secrets every machine has.
-# Only the Claude history in dev-private is the building machine's own.
+# Brings this machine up to date: pulls the dotfiles, then applies them (the install.sh steps
+# it can run here, then agentd). Handy's Update runs this; ./publish runs it before building.
 #
-# Uncommitted changes may be another session's work in progress: in a terminal it asks before
-# committing them, otherwise (Handy's Rebuild images) it stops.
+#   ./update          pull, then apply
+#   ./update --apply  apply what's checked out, without pulling
+#   ./update --steps  list the steps it would run
+#
+# Ubuntu runs every step (the root ones need sudo: passwordless, or a terminal to ask in).
+# Elsewhere (beam: Gentoo) packages belong to the system's package manager: only the user
+# steps run, and it lists the tools that are missing.
 
 set -euo pipefail
 
 # All in a function, so bash has read it all before the pull below can change this file
 main() {
     cd "$(dirname "$0")"
-
-    echo "==> Pull"
-    if [ -n "$(git status --porcelain)" ]; then
-        git status --short
-        if [ -t 0 ]; then
-            read -rp "Commit and push these as yours? [y/N] " yes
-            [ "$yes" = y ] || exit 1
-            git add -A
-            git commit -m "Update config on $(date)"
-        else
-            echo "Uncommitted changes: commit or stash them first (they may be another session's)" >&2
-            exit 1
-        fi
+    local install=$PWD/scripts/install.sh root=() user=(zsh tmux rust claude link nvim-plugins claude-history)
+    if command -v apt-get >/dev/null && { sudo -n true 2>/dev/null || [ -t 0 ]; }; then
+        root=(packages nvim node go tools gh k8s cloudflared)
     fi
-    git pull --rebase
-    git push
+    # Only where agentd is already set up (scripts/bootstrap, or `install.sh agentd`)
+    [ ! -s ~/.config/agentd/name ] || user+=(agentd)
 
-    scripts/upgrade
+    case ${1:-} in
+    --steps)
+        echo Pull "${root[@]}" "${user[@]}"
+        return
+        ;;
+    --apply) ;;
+    *)
+        echo "==> Pull"
+        git pull --ff-only
+        exec ./update --apply # the steps as the pull left them
+        ;;
+    esac
 
-    echo "==> Check"
-    local missing=() f
-    for f in .config/agentd/token .config/agentd/apns.p8 .config/agentd/apns.env .cloudflared/cert.pem \
-        .oh-my-zsh/custom/env.zsh .ssh .gnupg/public.key .gnupg/private.key; do
-        [ -e ~/"$f" ] || missing+=("~/$f")
-    done
-    [ -n "${GITHUB_KEY:-}" ] || missing+=(GITHUB_KEY)
-    [ -n "${DOCKERHUB_KEY:-}" ] || missing+=(DOCKERHUB_KEY)
-    docker buildx version >/dev/null 2>&1 || missing+=(docker-buildx)
-    grep -qs '"https://index.docker.io/v1/"' ~/.docker/config.json || missing+=("docker login")
-    if [ ${#missing[@]} -gt 0 ]; then
-        echo "Can't build identical images here, missing: ${missing[*]}" >&2
-        exit 1
+    [ ${#root[@]} -eq 0 ] || sudo "$install" "${root[@]}"
+    DOTFILES=$PWD "$install" "${user[@]}"
+
+    if ! command -v apt-get >/dev/null; then
+        local missing=() c
+        for c in git zsh tmux jq cmake nvim node go rg fd btop gh kubectl k9s helm cloudflared docker tree-sitter lazydocker; do
+            command -v "$c" >/dev/null || missing+=("$c")
+        done
+        docker buildx version >/dev/null 2>&1 || missing+=(docker-buildx)
+        [ ${#missing[@]} -eq 0 ] || echo "Missing here (install them with the package manager): ${missing[*]}"
     fi
 
-    # PLATFORMS="linux/amd64,linux/arm64"
-    local platforms=linux/amd64 context
-    context=$(mktemp -d)
-    trap "rm -rf -- '$context'" EXIT # expanded now: the trap runs after main returns
-    git archive HEAD | tar -x -C "$context"
-
-    echo "==> Build dev"
-    docker buildx build --platform $platforms -t yashanand1910/dev --load "$context"
-    echo "==> Push dev"
-    docker push yashanand1910/dev:latest # private.Dockerfile builds FROM the pushed image
-
-    echo "==> Build dev-private"
-    # Its context is ~, for the secrets and Claude history it copies
-    (cd ~ && docker buildx build --platform $platforms \
-        --secret id=github_key,env=GITHUB_KEY \
-        --secret id=dockerhub_key,env=DOCKERHUB_KEY \
-        -t yashanand1910/dev-private -f "$context/private.Dockerfile" --load .)
-    echo "==> Push dev-private"
-    docker push yashanand1910/dev-private:latest
+    # The commit now applied here: agentd reports "not applied" once a pull moves HEAD past it
+    mkdir -p ~/.local/state/dotfiles
+    git rev-parse HEAD >~/.local/state/dotfiles/applied
 }
 
 main "$@"

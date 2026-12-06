@@ -1,8 +1,8 @@
 #!/bin/bash
 # Syncs Claude Code's project memory, session transcripts and prompt history (~/.claude) with
 # every other machine, through the private repo yashanand1910/claude-history. Run by
-# scripts/upgrade (install.sh step claude-history), so each upgrade leaves this machine with
-# everything the others had at their last upgrade, and theirs with this one's from now on.
+# ./update (install.sh step claude-history), so each update leaves this machine with
+# everything the others had at their last update, and theirs with this one's from now on.
 # (Global memory and CLAUDE.md are in dotfiles.)
 #
 # Claude Code names a project's folder after its path (/home/<user>/code/X becomes

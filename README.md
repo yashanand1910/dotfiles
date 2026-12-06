@@ -19,11 +19,12 @@ Feel free to use it. Everything except the private image works without my keys.
 | `.claude/` | Global Claude Code instructions (linked into `~/.claude`) |
 | `scripts/install.sh` | Installs the environment, one step at a time; used by both the image and hosts |
 | `scripts/bootstrap`, `scripts/nuke` | Set up / tear down an Ubuntu host |
-| `scripts/upgrade` | Bring a set-up machine up to date (Ubuntu: every install step; elsewhere the user steps, listing missing tools) |
 | `agentd/` | Server for [Handy](https://github.com/yashanand1910/handy), my iPhone/iPad app for Claude sessions (see its README) |
 | `scripts/` (rest) | Small desktop helpers (tmux, Hyprland, boot, browser) |
 | `Dockerfile`, `private.Dockerfile`, `entrypoint` | Dev images |
-| `update` | Pull, upgrade this machine, then build and push both images |
+| `update` | Bring this machine up to date: pull, then apply (Ubuntu: every install step; elsewhere the user steps, listing missing tools) |
+| `push` | Commit and push this checkout's config (asks before committing) |
+| `publish` | `push`, `update`, then build and push both images |
 | `gentoo/`, `etc/` | Kernel config, `make.conf`, OpenRC hooks |
 | `archive/` | Configs I no longer use (i3, alacritty, wezterm, ...) |
 
@@ -172,7 +173,7 @@ then run `:PlugInstall`.
 
 ## Publishing
 
-`./update` pulls and pushes the repo, brings the machine up to date with `scripts/upgrade`,
+`./publish` pushes the repo (`./push`), brings the machine up to date (`./update`),
 then builds and pushes `yashanand1910/dev`, and `dev-private` on top of it. Any machine can
 run it (an Ubuntu host, or beam on Gentoo) and the images come out the same: `dev` is built
 from the commit, not the working tree, and it stops before building if a secret
@@ -185,8 +186,8 @@ Global memory and instructions (`.claude/`) are in this repo. Each project's mem
 session transcripts and the prompt history (`~/.claude/projects`, `~/.claude/history.jsonl`)
 sync through the private repo `yashanand1910/claude-history` instead: `scripts/claude-history`
 (the `claude-history` step) commits this machine's, merges every other machine's and pushes.
-Upgrades, bootstrap and spawns from Handy run it, so a machine is caught up with everything
-the others had at their last upgrade. Nothing syncs in the background.
+`./update`, bootstrap and spawns from Handy run it, so a machine is caught up with everything
+the others had at their last update. Nothing syncs in the background.
 
 - Merges never drop anything: transcripts and the prompt history only grow, so both sides'
   lines are kept, and so are both sides of a memory file edited on two machines. Deletions

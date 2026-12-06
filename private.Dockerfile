@@ -1,4 +1,4 @@
-# Public image plus keys and credentials. Build context is $HOME (see update).
+# Public image plus keys and credentials. Build context is $HOME (see publish).
 # No `# syntax=` line: the external frontend resolves FROM against the registry,
 # skipping a freshly built local yashanand1910/dev.
 FROM yashanand1910/dev:latest

@@ -1,13 +1,19 @@
 #!/bin/bash
 # Commits and pushes this checkout's config. Uncommitted changes may be another session's work
-# in progress, so it shows them and asks first.
+# in progress: in a terminal it shows them and asks first, otherwise (Handy's Publish images)
+# it stops.
 
 set -euo pipefail
 
+# All in a function, so bash has read it all before the pull below can change this file
 main() {
     cd "$(dirname "$0")"
     if [ -n "$(git status --porcelain)" ]; then
         git status --short
+        if [ ! -t 0 ]; then
+            echo "Uncommitted changes: commit or stash them first (they may be another session's)" >&2
+            exit 1
+        fi
         read -rp "Commit and push these as yours? [y/N] " yes
         [ "$yes" = y ] || exit 1
         git add -A

@@ -229,6 +229,9 @@ export HOME="$HOME"
 depend() { need net; }
 EOF
     sudo chmod 755 /etc/init.d/"$1"
+    # The service runs as this user, which can't create its log in /var/log
+    sudo touch /var/log/"$1".log
+    sudo chown "$USER" /var/log/"$1".log
     sudo rc-update add "$1" default
     sudo rc-service "$1" restart
 }

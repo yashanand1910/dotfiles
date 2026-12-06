@@ -1,0 +1,55 @@
+#!/bin/bash
+# Publishes the dev and dev-private images new machines start from: pushes this checkout
+# (./push), brings this machine up to date (./update), then builds and pushes both. Any
+# machine can: the images come out the same everywhere, because dev is built from the commit
+# (not the working tree) and dev-private adds the shared secrets every machine has. Only the
+# Claude history in dev-private is the building machine's own.
+
+set -euo pipefail
+
+# All in a function, so bash has read it all before the pull can change this file
+main() {
+    cd "$(dirname "$0")"
+
+    echo "==> Push"
+    ./push
+    ./update
+
+    echo "==> Check"
+    local missing=() f
+    for f in .config/agentd/token .config/agentd/apns.p8 .config/agentd/apns.env .cloudflared/cert.pem \
+        .oh-my-zsh/custom/env.zsh .ssh .gnupg/public.key .gnupg/private.key; do
+        [ -e ~/"$f" ] || missing+=("~/$f")
+    done
+    [ -n "${GITHUB_KEY:-}" ] || missing+=(GITHUB_KEY)
+    [ -n "${DOCKERHUB_KEY:-}" ] || missing+=(DOCKERHUB_KEY)
+    docker buildx version >/dev/null 2>&1 || missing+=(docker-buildx)
+    grep -qs '"https://index.docker.io/v1/"' ~/.docker/config.json || missing+=("docker login")
+    if [ ${#missing[@]} -gt 0 ]; then
+        echo "Can't build identical images here, missing: ${missing[*]}" >&2
+        exit 1
+    fi
+
+    # PLATFORMS="linux/amd64,linux/arm64"
+    local platforms=linux/amd64 context
+    context=$(mktemp -d)
+    trap "rm -rf -- '$context'" EXIT # expanded now: the trap runs after main returns
+    git archive HEAD | tar -x -C "$context"
+
+    echo "==> Build dev"
+    docker buildx build --platform $platforms -t yashanand1910/dev --load "$context"
+    echo "==> Push dev"
+    docker push yashanand1910/dev:latest # private.Dockerfile builds FROM the pushed image
+
+    echo "==> Build dev-private"
+    # Its context is ~, for the secrets and Claude history it copies
+    (cd ~ && docker buildx build --platform $platforms \
+        --secret id=github_key,env=GITHUB_KEY \
+        --secret id=dockerhub_key,env=DOCKERHUB_KEY \
+        -t yashanand1910/dev-private -f "$context/private.Dockerfile" --load .)
+    echo "==> Push dev-private"
+    docker push yashanand1910/dev-private:latest
+}
+
+main "$@"
+exit
