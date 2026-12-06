@@ -35,6 +35,12 @@ main() {
         ;;
     esac
 
+    # One at a time: two at once (Handy's Update and a terminal's) reinstall the same tools
+    # under each other
+    mkdir -p ~/.local/state/dotfiles
+    exec 9>~/.local/state/dotfiles/update.lock
+    flock -n 9 || { echo "Another ./update is running on this machine" >&2; exit 1; }
+
     [ ${#root[@]} -eq 0 ] || sudo "$install" "${root[@]}"
     DOTFILES=$PWD "$install" "${user[@]}"
 
@@ -48,7 +54,6 @@ main() {
     fi
 
     # The commit now applied here: agentd reports "not applied" once a pull moves HEAD past it
-    mkdir -p ~/.local/state/dotfiles
     git rev-parse HEAD >~/.local/state/dotfiles/applied
 }
 

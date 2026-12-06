@@ -97,9 +97,20 @@ step_node() {
     apt-get install -y nodejs
 }
 
+# Go is never missing while this runs: the new one is unpacked beside the old and swapped in
+# (removing it first broke a `go build` running at that moment), and nothing happens when the
+# version is already there.
 step_go() {
-    rm -rf /usr/local/go
-    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-$(arch amd64 arm64).tar.gz" | tar -C /usr/local -xz
+    if [ "$(head -1 /usr/local/go/VERSION 2>/dev/null)" = "go$GO_VERSION" ] && [ -x /usr/local/bin/go ]; then
+        return
+    fi
+    local tmp
+    tmp=$(mktemp -d /usr/local/go.XXXXXX)
+    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-$(arch amd64 arm64).tar.gz" | tar -C "$tmp" -xz
+    rm -rf /usr/local/go.old
+    [ ! -e /usr/local/go ] || mv /usr/local/go /usr/local/go.old
+    mv "$tmp/go" /usr/local/go
+    rm -rf /usr/local/go.old "$tmp"
     ln -sf /usr/local/go/bin/go /usr/local/bin/go
 }
 
