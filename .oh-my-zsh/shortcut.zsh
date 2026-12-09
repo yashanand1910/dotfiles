@@ -57,6 +57,3 @@ esac
 if [ -f '/home/yashanand/.nebius/path.zsh.inc' ]; then source '/home/yashanand/.nebius/path.zsh.inc'; fi
 # The next line enables shell command completion for Nebius CLI.
 if [ -f '/home/yashanand/.nebius/completion.zsh.inc' ]; then source '/home/yashanand/.nebius/completion.zsh.inc'; fi
-
-# gemini
-alias gm="NODE_NO_WARNINGS=1 gemini"

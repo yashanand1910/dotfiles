@@ -74,32 +74,11 @@ avante.setup({
 		-- 		max_tokens = 20000,
 		-- 	},
 		-- },
-		-- gemini = {
-		-- 	endpoint = "https://generativelanguage.googleapis.com/v1beta/models",
-		-- 	model = "gemini-3-pro-preview",
-		-- 	-- timeout = 30000, -- Timeout in milliseconds
-		-- 	context_window = 1048576,
-		-- 	use_ReAct_prompt = true,
-		-- 	extra_request_body = {
-		-- 		generationConfig = {
-		-- 			temperature = 0.75,
-		-- 		},
-		-- 	},
-		-- },
 		morph = {
 			model = "morph-v3-large",
 		},
 	},
 	acp_providers = {
-		["gemini-cli"] = {
-			command = "gemini",
-			args = { "--experimental-acp" },
-			env = {
-				NODE_NO_WARNINGS = "1",
-				GEMINI_API_KEY = os.getenv("GEMINI_API_KEY"),
-			},
-			auth_method = "gemini-api-key",
-		},
 		["claude-code"] = {
 			command = "npx",
 			args = { "-y", "@agentclientprotocol/claude-agent-acp" },
