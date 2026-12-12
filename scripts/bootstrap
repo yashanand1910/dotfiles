@@ -93,6 +93,8 @@ cp -rT "$tmp/.cloudflared" ~/.cloudflared
 "$INSTALL" link nvim-plugins claude-history
 git -C "$DOTFILES" remote set-url origin "git@github.com:$REPO.git"
 sudo chsh -s "$(command -v zsh)" "$USER"
+# The user manager (and agentd, and its tmux and claude) started with the old shell
+systemctl --user set-environment SHELL="$(command -v zsh)"
 
 "$INSTALL" agentd || echo "agentd setup failed; fix it, then rerun: $INSTALL agentd" >&2
 
