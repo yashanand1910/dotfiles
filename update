@@ -15,7 +15,7 @@ set -euo pipefail
 # All in a function, so bash has read it all before the pull below can change this file
 main() {
     cd "$(dirname "$0")"
-    local install=$PWD/scripts/install.sh root=() user=(zsh tmux rust claude link nvim-plugins claude-history)
+    local install=$PWD/scripts/install.sh root=() user=(zsh tmux rust claude cargo-tools link nvim-plugins claude-history)
     if command -v apt-get >/dev/null && { sudo -n true 2>/dev/null || [ -t 0 ]; }; then
         root=(packages nvim node go tools gh k8s cloudflared)
     fi

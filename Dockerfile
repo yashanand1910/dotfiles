@@ -43,6 +43,7 @@ ENV PROMPT_CTX="dev"
 RUN install.sh tmux
 RUN install.sh rust
 RUN install.sh claude
+RUN install.sh cargo-tools
 
 # Setup dotfiles (symlinked from ~/code/dotfiles, like on a host)
 COPY --chown=${USER}:${USER} . code/dotfiles

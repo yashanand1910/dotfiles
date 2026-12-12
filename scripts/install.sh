@@ -4,7 +4,7 @@
 #
 # Usage: install.sh <step>...
 #   root steps: packages docker-cli docker-engine nvidia nvim node go tools gh k8s
-#   user steps: zsh tmux rust claude link nvim-plugins claude-history
+#   user steps: zsh tmux rust claude cargo-tools link nvim-plugins claude-history
 
 set -euo pipefail
 
@@ -183,6 +183,17 @@ step_rust() {
     else
         curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path
     fi
+}
+
+# rtk (condenses command output for Claude, through a Bash hook) and ast-grep. cargo skips
+# what's already installed, so an update costs nothing (add --force to upgrade them).
+step_cargo-tools() {
+    local cargo=~/.cargo/bin/cargo
+    [ -x "$cargo" ] || cargo=cargo # beam: Portage's Rust
+    "$cargo" install --locked ast-grep
+    "$cargo" install --locked --git https://github.com/rtk-ai/rtk rtk
+    # The hook alone: RTK.md is linked from the dotfiles (step link)
+    (cd /tmp && PATH=$HOME/.cargo/bin:$PATH rtk init -g --hook-only --auto-patch)
 }
 
 # The installer also updates its own install; a claude installed some other way updates itself
