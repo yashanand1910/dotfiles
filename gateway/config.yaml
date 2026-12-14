@@ -1,6 +1,7 @@
 # LiteLLM config for the model gateway (scripts/gateway; installed by `install.sh gateway`).
 # Claude Code reaches every model through it (ANTHROPIC_BASE_URL). Claude models go to
-# Anthropic unchanged, with the caller's own login.
+# Anthropic unchanged, with the caller's own login; every other lab's go through OpenRouter
+# ("openrouter/<lab>/<model>", paid from its credit).
 model_list:
   - model_name: "claude-*"
     litellm_params:
@@ -8,6 +9,10 @@ model_list:
   - model_name: "anthropic/*"
     litellm_params:
       model: "anthropic/*"
+  - model_name: "openrouter/*"
+    litellm_params:
+      model: "openrouter/*"
+      api_key: os.environ/OPENROUTER_API_KEY
 
 litellm_settings:
   telemetry: false

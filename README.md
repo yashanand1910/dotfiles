@@ -187,7 +187,8 @@ it asks before committing them, otherwise it stops.
 Every Claude Code session reaches its model through a local LiteLLM proxy,
 `scripts/gateway` on `127.0.0.1:7788` (the `gateway` step runs it as a service and sets
 `ANTHROPIC_BASE_URL` in `~/.claude/settings.json`). Claude models go to Anthropic unchanged,
-with the session's own login; other providers' models are added in `gateway/config.yaml`.
+with the session's own login. Every other lab's models go through OpenRouter as
+`openrouter/<lab>/<model>` (its key is `OPENROUTER_API_KEY` in `env.zsh`, paid from its credit).
 
 - Its key is `~/.config/gateway/key`; Claude Code sends it in `x-litellm-api-key`.
 - LiteLLM runs from a venv in `~/.local/share/gateway`, pinned by `GATEWAY_LITELLM` in
