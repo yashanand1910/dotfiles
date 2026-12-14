@@ -1,0 +1,17 @@
+# LiteLLM config for the model gateway (scripts/gateway; installed by `install.sh gateway`).
+# Claude Code reaches every model through it (ANTHROPIC_BASE_URL). Claude models go to
+# Anthropic unchanged, with the caller's own login.
+model_list:
+  - model_name: "claude-*"
+    litellm_params:
+      model: "anthropic/claude-*"
+  - model_name: "anthropic/*"
+    litellm_params:
+      model: "anthropic/*"
+
+litellm_settings:
+  telemetry: false
+
+general_settings:
+  # Claude Code's own headers (x-app, its session id) reach Anthropic as they would directly
+  forward_client_headers_to_llm_api: true

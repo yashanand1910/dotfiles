@@ -90,7 +90,7 @@ chmod 700 ~/.config/agentd ~/.cloudflared
 cp -rT "$tmp/.config/agentd" ~/.config/agentd
 cp -rT "$tmp/.cloudflared" ~/.cloudflared
 
-"$INSTALL" link nvim-plugins claude-history
+"$INSTALL" link nvim-plugins claude-history gateway
 git -C "$DOTFILES" remote set-url origin "git@github.com:$REPO.git"
 sudo chsh -s "$(command -v zsh)" "$USER"
 # The user manager (and agentd, and its tmux and claude) started with the old shell

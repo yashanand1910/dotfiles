@@ -4,7 +4,7 @@
 #
 # Usage: install.sh <step>...
 #   root steps: packages docker-cli docker-engine nvidia nvim node go tools gh k8s
-#   user steps: zsh tmux rust claude cargo-tools link nvim-plugins claude-history
+#   user steps: zsh tmux rust claude cargo-tools link nvim-plugins claude-history gateway
 
 set -euo pipefail
 
@@ -256,6 +256,69 @@ EOF
     sudo chown "$USER" /var/log/"$1".log
     sudo rc-update add "$1" default
     sudo rc-service "$1" restart
+}
+
+# The model gateway (scripts/gateway): LiteLLM on 127.0.0.1:7788, through which every Claude
+# Code session here reaches its model. Restarts it only when what it runs changed (a restart
+# interrupts every session's request in flight), and points Claude Code at it only once it
+# answers.
+GATEWAY_LITELLM=${GATEWAY_LITELLM:-1.113.4}
+step_gateway() {
+    local venv=~/.local/share/gateway conf=~/.config/gateway run settings=~/.claude/settings.json tmp i
+    mkdir -p "$conf" ~/.claude
+    chmod 700 "$conf"
+    [ -s "$conf/key" ] || (umask 077 && echo "sk-$(openssl rand -hex 24)" >"$conf/key")
+    [ -x "$venv/bin/python" ] || python3 -m venv "$venv"
+    "$venv/bin/pip" install -q "litellm[proxy]==$GATEWAY_LITELLM"
+
+    run=$({ echo "$GATEWAY_LITELLM"; PATH=$HOME/.local/bin:$PATH claude --version; cat "$DOTFILES/gateway/config.yaml" "$DOTFILES/scripts/gateway"; } | sha256sum)
+    if [ -d /run/systemd/system ]; then
+        mkdir -p ~/.config/systemd/user
+        cat >~/.config/systemd/user/gateway.service <<EOF
+[Unit]
+Description=Model gateway for Claude Code (LiteLLM on 127.0.0.1:7788)
+After=network-online.target
+
+[Service]
+ExecStart=$DOTFILES/scripts/gateway
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
+EOF
+        sudo loginctl enable-linger "$USER"
+        systemctl --user daemon-reload
+        systemctl --user enable gateway
+        if [ "$run" != "$(cat "$conf/running" 2>/dev/null)" ] || ! systemctl --user is-active -q gateway; then
+            systemctl --user restart gateway
+        fi
+    elif command -v openrc-run >/dev/null; then
+        if [ "$run" != "$(cat "$conf/running" 2>/dev/null)" ] || ! rc-service gateway status >/dev/null 2>&1; then
+            openrc_service gateway "$DOTFILES/scripts/gateway" ""
+        fi
+    else
+        echo "No systemd or OpenRC: start $DOTFILES/scripts/gateway yourself" >&2
+        return 1
+    fi
+    echo "$run" >"$conf/running"
+
+    [ -s "$settings" ] || echo '{}' >"$settings"
+    tmp=$(mktemp)
+    for i in $(seq 60); do
+        if curl -fs http://127.0.0.1:7788/health/liveliness >/dev/null; then
+            jq --arg key "$(cat "$conf/key")" '.env.ANTHROPIC_BASE_URL = "http://127.0.0.1:7788"
+                | .env.ANTHROPIC_CUSTOM_HEADERS = "x-litellm-api-key: Bearer \($key)"' "$settings" >"$tmp"
+            mv "$tmp" "$settings"
+            return
+        fi
+        sleep 1
+    done
+    # Never leave Claude Code pointing at a gateway that doesn't answer
+    jq 'del(.env.ANTHROPIC_BASE_URL, .env.ANTHROPIC_CUSTOM_HEADERS)' "$settings" >"$tmp"
+    mv "$tmp" "$settings"
+    echo "The gateway didn't start (journalctl --user -u gateway); Claude Code talks to Anthropic directly" >&2
+    return 1
 }
 
 # agentd for the Handy app, published at https://handy-<name>.yashanand.dev through a

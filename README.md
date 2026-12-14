@@ -19,6 +19,7 @@ Feel free to use it. Everything except the private image works without my keys.
 | `.claude/` | Global Claude Code instructions (linked into `~/.claude`) |
 | `scripts/install.sh` | Installs the environment, one step at a time; used by both the image and hosts |
 | `scripts/bootstrap`, `scripts/nuke` | Set up / tear down an Ubuntu host |
+| `gateway/` | The model gateway's config (see Model gateway) |
 | `agentd/` | Server for [Handy](https://github.com/yashanand1910/handy), my iPhone/iPad app for Claude sessions (see its README) |
 | `scripts/` (rest) | Small desktop helpers (tmux, Hyprland, boot, browser) |
 | `Dockerfile`, `private.Dockerfile`, `entrypoint` | Dev images |
@@ -52,6 +53,7 @@ top of the script, and anything without a pin installs the latest release.
 | `link` | Symlinks this repo into `$HOME` (anything already there is moved to `*.bak`) |
 | `nvim-plugins` | Installs and builds nvim's plugins (and updates them on reruns), so the first nvim doesn't have to |
 | `claude-history` | Syncs Claude Code project memory, transcripts and prompt history with every machine (see Claude history) |
+| `gateway` | Runs the model gateway as a service and points Claude Code at it (see Model gateway) |
 | `agentd` | Builds agentd and runs it, plus its Cloudflare tunnel, as services (see `agentd/README.md`) |
 
 The steps up to `cloudflared` run as root and the rest as your user.
@@ -179,6 +181,21 @@ run it (an Ubuntu host, or beam on Gentoo) and the images come out the same: `de
 from the commit, not the working tree, and it stops before building if a secret
 `dev-private` needs is missing. Uncommitted changes may be another session's: in a terminal
 it asks before committing them, otherwise it stops.
+
+## Model gateway
+
+Every Claude Code session reaches its model through a local LiteLLM proxy,
+`scripts/gateway` on `127.0.0.1:7788` (the `gateway` step runs it as a service and sets
+`ANTHROPIC_BASE_URL` in `~/.claude/settings.json`). Claude models go to Anthropic unchanged,
+with the session's own login; other providers' models are added in `gateway/config.yaml`.
+
+- Its key is `~/.config/gateway/key`; Claude Code sends it in `x-litellm-api-key`.
+- LiteLLM runs from a venv in `~/.local/share/gateway`, pinned by `GATEWAY_LITELLM` in
+  `scripts/install.sh`.
+- The step restarts the gateway only when LiteLLM, its config or Claude Code's version
+  changed, since a restart interrupts requests in flight. If it doesn't come up, the step
+  takes the setting out again, so Claude Code talks to Anthropic directly.
+- Logs: `journalctl --user -u gateway` (beam: `/var/log/gateway.log`).
 
 ## Claude history
 
