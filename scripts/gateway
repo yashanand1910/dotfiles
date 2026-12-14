@@ -7,6 +7,8 @@ dotfiles=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 unset ANTHROPIC_BASE_URL ANTHROPIC_CUSTOM_HEADERS ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
 # Provider keys live in env.zsh with the other secrets
 export OPENROUTER_API_KEY=$(zsh -c '. ~/.oh-my-zsh/custom/env.zsh >/dev/null 2>&1; print -rn -- "$OPENROUTER_API_KEY"')
+# agentd's token: ChatGPT requests go through agentd, which holds the sign-in
+export AGENTD_TOKEN=$(cat ~/.config/agentd/token 2>/dev/null || true)
 # LiteLLM can't pass the caller's User-Agent on, so it sends Claude Code's as of this start
 # (./update restarts the gateway when Claude Code's version changes)
 claude=$(command -v claude || echo ~/.local/bin/claude)

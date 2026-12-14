@@ -271,7 +271,7 @@ step_gateway() {
     [ -x "$venv/bin/python" ] || python3 -m venv "$venv"
     "$venv/bin/pip" install -q "litellm[proxy]==$GATEWAY_LITELLM"
 
-    run=$({ echo "$GATEWAY_LITELLM"; PATH=$HOME/.local/bin:$PATH claude --version; cat "$DOTFILES/gateway/config.yaml" "$DOTFILES/scripts/gateway"; grep -s _API_KEY ~/.oh-my-zsh/custom/env.zsh; } | sha256sum)
+    run=$({ echo "$GATEWAY_LITELLM"; PATH=$HOME/.local/bin:$PATH claude --version; cat "$DOTFILES/gateway/config.yaml" "$DOTFILES/scripts/gateway"; grep -s _API_KEY ~/.oh-my-zsh/custom/env.zsh; cat ~/.config/agentd/token 2>/dev/null; } | sha256sum)
     if [ -d /run/systemd/system ]; then
         mkdir -p ~/.config/systemd/user
         cat >~/.config/systemd/user/gateway.service <<EOF

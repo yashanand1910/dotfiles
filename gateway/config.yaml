@@ -1,7 +1,8 @@
 # LiteLLM config for the model gateway (scripts/gateway; installed by `install.sh gateway`).
 # Claude Code reaches every model through it (ANTHROPIC_BASE_URL). Claude models go to
 # Anthropic unchanged, with the caller's own login; every other lab's go through OpenRouter
-# ("openrouter/<lab>/<model>", paid from its credit).
+# ("openrouter/<lab>/<model>", paid from its credit), except OpenAI's on your ChatGPT plan
+# ("chatgpt/<model>"), which agentd passes on with this machine's ChatGPT sign-in.
 model_list:
   - model_name: "claude-*"
     litellm_params:
@@ -13,6 +14,11 @@ model_list:
     litellm_params:
       model: "openrouter/*"
       api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: "chatgpt/*"
+    litellm_params:
+      model: "openai/responses/*"
+      api_base: "http://127.0.0.1:7787/chatgpt/v1"
+      api_key: os.environ/AGENTD_TOKEN
 
 litellm_settings:
   telemetry: false
