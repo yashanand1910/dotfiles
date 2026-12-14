@@ -718,38 +718,6 @@ local key_opt = {
 	{ "n", "<leader>ar", function() require("handy.review").open("turn") end, "Handy: review the last turn" },
 	{ "n", "<leader>aR", function() require("handy.review").open("session") end, "Handy: review the session" },
 
-	-- Avante (until handy.nvim replaces it; <leader>a is handy.nvim) --
-	{ "n", "<leader>Aa", ":AvanteAsk<CR>", "Avante ask" },
-	{ "n", "<leader>As", ":Avante toggle<CR>", "Avante toggle" },
-	{ "n", "<leader>Ax", ":AvanteStop<CR>", "Avante stop" },
-	{ "n", "<leader>Ac", ":AvanteClear<CR>", "Avante clear" },
-	{ "n", "<leader>An", ":AvanteChatNew<CR>", "Avante new" },
-	{ "n", "<leader>Am", ":AvanteModels<CR>", "Avante models" },
-	{ "n", "<leader>Al", ":Avante resume<CR>", "Avante history" },
-	{
-		"v",
-		"<leader>Aa",
-		function()
-			-- avante.api.ask picks up the visual selection itself
-			require("avante.api").ask({
-				floating = false,
-			})
-		end,
-		"Avante ask",
-	},
-	{
-		"v",
-		"<leader>An",
-		function()
-			-- avante.api.ask picks up the visual selection itself
-			require("avante.api").ask({
-				floating = false,
-				new_chat = true,
-			})
-		end,
-		"Avante ask (new)",
-	},
-
 	-- Leetcode --
 	{ "n", "<leader>LL", ":LBQuestions<CR>", "LeetCode questions" },
 	{ "n", "<leader>Lq", ":LBQuestion<CR>", "LeetCode question" },

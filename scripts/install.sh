@@ -91,7 +91,7 @@ step_nvim() {
     ln -sf "/opt/nvim-linux-${a}/bin/nvim" /usr/local/bin/nvim
 }
 
-# Needed by mason (npm-based language servers), copilot.vim and avante's ACP agent
+# Needed by mason (npm-based language servers) and copilot.vim
 step_node() {
     curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash
     apt-get install -y nodejs

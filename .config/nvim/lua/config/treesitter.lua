@@ -31,8 +31,6 @@ vim.api.nvim_create_autocmd("FileType", {
 		"yaml",
 		"json",
 		"octo",
-		"Avante",
-		"AvanteInput",
 	},
 	callback = function(ev)
 		local max_filesize = 100 * 1024
@@ -44,4 +42,4 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
-vim.treesitter.language.register("markdown", { "octo", "Avante", "AvanteInput", "gitcommit" })
+vim.treesitter.language.register("markdown", { "octo", "gitcommit" })

@@ -57,7 +57,7 @@ local function self_closing_tags(ctx)
 end
 
 require("render-markdown").setup({
-	file_types = { "markdown", "handy", "Avante", "AvanteInput", "octo", "gitcommit" },
+	file_types = { "markdown", "handy", "octo", "gitcommit" },
 	html = { tag = html_tags },
 	-- snacks.image draws mermaid blocks as diagrams; a code-block background
 	-- and "mermaid" label around the diagram would just be noise
@@ -65,20 +65,11 @@ require("render-markdown").setup({
 	custom_handlers = {
 		html = { extends = true, parse = self_closing_tags },
 	},
-	-- Avante buffers are nofile, which by default renders in every mode and
-	-- hides the gutter signs. Undo that so they look like markdown files.
-	-- The result window has no signcolumn (avante sets it to "no"), so add one.
+	-- handy.nvim's chat and input are nofile buffers, which by default render in
+	-- every mode: then the input would render while you type in it.
 	overrides = {
 		filetype = {
-			Avante = {
-				render_modes = { "n", "c", "t" },
-				sign = { enabled = true },
-				win_options = { signcolumn = { default = "yes", rendered = "yes" } },
-			},
-			AvanteInput = {
-				render_modes = { "n", "c", "t" },
-				sign = { enabled = true },
-			},
+			handy = { render_modes = { "n", "c", "t" } },
 		},
 	},
 })

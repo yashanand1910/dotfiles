@@ -139,16 +139,7 @@ local plugins = {
 	"projekt0n/github-nvim-theme",
 	{
 		"xiyaowong/transparent.nvim",
-		opts = {
-			extra_groups = {
-				-- Avante sidebar and input popup
-				"AvanteSidebarNormal",
-				"AvanteSidebarWinSeparator",
-				"AvanteSidebarWinHorizontalSeparator",
-				-- "AvantePromptInput",
-				-- "AvantePromptInputBorder",
-			},
-		},
+		opts = {},
 	},
 	-- ANSI colorizer for text (used for DAP console filetype)
 	{
@@ -340,39 +331,6 @@ local plugins = {
 			},
 			search = {
 				pattern = [[\b(KEYWORDS)]],
-			},
-		},
-	},
-	{
-		"avante-corp/avante.nvim",
-		build = "make",
-		event = "VeryLazy",
-		dependencies = {
-			"nvim-lua/plenary.nvim",
-			"MunifTanjim/nui.nvim",
-			{ "ColinKennedy/mega.cmdparse", dependencies = { "ColinKennedy/mega.logging" } },
-			--- The below dependencies are optional,
-			"echasnovski/mini.pick", -- for file_selector provider mini.pick
-			"nvim-telescope/telescope.nvim", -- for file_selector provider telescope
-			"hrsh7th/nvim-cmp", -- autocompletion for avante commands and mentions
-			"ibhagwan/fzf-lua", -- for file_selector provider fzf
-			"folke/snacks.nvim", -- for input provider snacks
-			"nvim-tree/nvim-web-devicons", -- or echasnovski/mini.icons
-			-- "zbirenbaum/copilot.lua", -- for providers='copilot'
-			{
-				-- support for image pasting
-				"HakonHarnes/img-clip.nvim",
-				event = "VeryLazy",
-				opts = {
-					-- recommended settings
-					default = {
-						embed_image_as_base64 = false,
-						prompt_for_file_name = false,
-						drag_and_drop = {
-							insert_mode = true,
-						},
-					},
-				},
 			},
 		},
 	},

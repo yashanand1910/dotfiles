@@ -1,7 +1,7 @@
 # dotfiles
 
 My dev environment: zsh (oh-my-zsh), tmux and Neovim (lazy.nvim, Mason, Treesitter, and
-avante.nvim backed by Claude Code), plus Go, Rust, Node, Python, Docker and Kubernetes
+handy.nvim for Claude Code sessions), plus Go, Rust, Node, Python, Docker and Kubernetes
 tooling. It ships as a Docker image and installs the same way on Ubuntu hosts. The repo
 also holds my desktop setup (Gentoo, Hyprland, kitty and friends).
 
@@ -40,7 +40,7 @@ top of the script, and anything without a pin installs the latest release.
 | `docker-cli` / `docker-engine` | Docker CLI with buildx and compose (the image uses the host's socket) / the full engine |
 | `nvidia` | NVIDIA container toolkit |
 | `nvim` | Neovim release tarball |
-| `node` | Node.js LTS (Mason servers, copilot.vim, avante's Claude Code agent) |
+| `node` | Node.js LTS (Mason servers, copilot.vim) |
 | `go` | Go |
 | `tools` | ripgrep, fd, btop, lazydocker, tree-sitter CLI |
 | `gh` | GitHub CLI |
@@ -172,7 +172,7 @@ then run `:PlugInstall`.
 - **tmux**: press `prefix + I` to install the plugins.
 - **Claude Code**: run `claude` once to log in. agentd runs the sessions (hosted, see
   `agentd/README.md`) and handy.nvim (`<leader>a`, `.config/nvim/lua/handy`) shows them in
-  nvim. avante, on `<leader>A` until it goes, uses Claude through `scripts/claude-acp`.
+  nvim.
 
 ## Publishing
 
