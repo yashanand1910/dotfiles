@@ -40,7 +40,7 @@ top of the script, and anything without a pin installs the latest release.
 | `docker-cli` / `docker-engine` | Docker CLI with buildx and compose (the image uses the host's socket) / the full engine |
 | `nvidia` | NVIDIA container toolkit |
 | `nvim` | Neovim release tarball |
-| `node` | Node.js LTS (Mason servers, copilot.vim) |
+| `node` | Node.js LTS (Mason servers, copilot.vim), Northflank CLI (`nf`, logged in by `NORTHFLANK_API_TOKEN` in `env.zsh`) |
 | `go` | Go |
 | `tools` | ripgrep, fd, btop, lazydocker, tree-sitter CLI |
 | `gh` | GitHub CLI |

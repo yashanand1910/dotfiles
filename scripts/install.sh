@@ -91,10 +91,12 @@ step_nvim() {
     ln -sf "/opt/nvim-linux-${a}/bin/nvim" /usr/local/bin/nvim
 }
 
-# Needed by mason (npm-based language servers) and copilot.vim
+# Needed by mason (npm-based language servers) and copilot.vim. Also the Northflank CLI
+# (nf), which logs in from NORTHFLANK_API_TOKEN in env.zsh
 step_node() {
     curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash
     apt-get install -y nodejs
+    npm install -g @northflank/cli
 }
 
 # Go is never missing while this runs: the new one is unpacked beside the old and swapped in
