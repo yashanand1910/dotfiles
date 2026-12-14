@@ -711,6 +711,7 @@ local key_opt = {
 	{ "v", "<leader>an", function() require("handy").ask_selection(true) end, "Handy: new chat about the selection" },
 	{ "n", "<leader>al", function() require("handy").pick() end, "Handy: sessions" },
 	{ "n", "<leader>am", function() require("handy").model() end, "Handy: model" },
+	{ "n", "<leader>ae", function() require("handy").effort() end, "Handy: effort" },
 	{ "n", "<leader>ab", function() require("handy").add_file() end, "Handy: add this file" },
 	{ "n", "<leader>ad", function() require("handy").add_diagnostics() end, "Handy: add diagnostics" },
 	{ "n", "<leader>ax", function() require("handy.chat").stop() end, "Handy: stop" },
