@@ -704,6 +704,17 @@ local key_opt = {
 	{ "n", "<leader>vi", ":VimuxInspectRunner<CR>", "Tmux inspect" },
 	{ "n", "<leader>vv", ":VimuxRunLastCommand<CR>", "Tmux last command" },
 
+	-- Handy (lua/handy: sessions run by agentd) --
+	{ "n", "<leader>aa", function() require("handy").toggle() end, "Handy chat" },
+	{ "v", "<leader>aa", function() require("handy").ask_selection(false) end, "Handy: ask about the selection" },
+	{ "n", "<leader>an", function() require("handy").new() end, "Handy: new chat here" },
+	{ "v", "<leader>an", function() require("handy").ask_selection(true) end, "Handy: new chat about the selection" },
+	{ "n", "<leader>al", function() require("handy").pick() end, "Handy: sessions" },
+	{ "n", "<leader>am", function() require("handy").model() end, "Handy: model" },
+	{ "n", "<leader>ab", function() require("handy").add_file() end, "Handy: add this file" },
+	{ "n", "<leader>ad", function() require("handy").add_diagnostics() end, "Handy: add diagnostics" },
+	{ "n", "<leader>ax", function() require("handy.chat").stop() end, "Handy: stop" },
+
 	-- Avante (until handy.nvim replaces it; <leader>a is handy.nvim) --
 	{ "n", "<leader>Aa", ":AvanteAsk<CR>", "Avante ask" },
 	{ "n", "<leader>As", ":Avante toggle<CR>", "Avante toggle" },
