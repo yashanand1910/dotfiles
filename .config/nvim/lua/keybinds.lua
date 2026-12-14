@@ -704,17 +704,17 @@ local key_opt = {
 	{ "n", "<leader>vi", ":VimuxInspectRunner<CR>", "Tmux inspect" },
 	{ "n", "<leader>vv", ":VimuxRunLastCommand<CR>", "Tmux last command" },
 
-	-- Avante --
-	{ "n", "<leader>aa", ":AvanteAsk<CR>", "Avante ask" },
-	{ "n", "<leader>as", ":Avante toggle<CR>", "Avante toggle" },
-	{ "n", "<leader>ax", ":AvanteStop<CR>", "Avante stop" },
-	{ "n", "<leader>ac", ":AvanteClear<CR>", "Avante clear" },
-	{ "n", "<leader>an", ":AvanteChatNew<CR>", "Avante new" },
-	{ "n", "<leader>am", ":AvanteModels<CR>", "Avante models" },
-	{ "n", "<leader>al", ":Avante resume<CR>", "Avante history" },
+	-- Avante (until handy.nvim replaces it; <leader>a is handy.nvim) --
+	{ "n", "<leader>Aa", ":AvanteAsk<CR>", "Avante ask" },
+	{ "n", "<leader>As", ":Avante toggle<CR>", "Avante toggle" },
+	{ "n", "<leader>Ax", ":AvanteStop<CR>", "Avante stop" },
+	{ "n", "<leader>Ac", ":AvanteClear<CR>", "Avante clear" },
+	{ "n", "<leader>An", ":AvanteChatNew<CR>", "Avante new" },
+	{ "n", "<leader>Am", ":AvanteModels<CR>", "Avante models" },
+	{ "n", "<leader>Al", ":Avante resume<CR>", "Avante history" },
 	{
 		"v",
-		"<leader>aa",
+		"<leader>Aa",
 		function()
 			-- avante.api.ask picks up the visual selection itself
 			require("avante.api").ask({
@@ -725,7 +725,7 @@ local key_opt = {
 	},
 	{
 		"v",
-		"<leader>an",
+		"<leader>An",
 		function()
 			-- avante.api.ask picks up the visual selection itself
 			require("avante.api").ask({

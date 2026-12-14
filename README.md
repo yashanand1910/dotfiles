@@ -170,8 +170,9 @@ then run `:PlugInstall`.
   `make`/cargo. Treesitter compiles its parsers and Mason installs the language servers
   in the background. Check progress with `:Lazy` and `:Mason`.
 - **tmux**: press `prefix + I` to install the plugins.
-- **Claude Code**: run `claude` once to log in. avante uses it through
-  `scripts/claude-acp`.
+- **Claude Code**: run `claude` once to log in. agentd runs the sessions (hosted, see
+  `agentd/README.md`) and handy.nvim (`<leader>a`, `.config/nvim/lua/handy`) shows them in
+  nvim. avante, on `<leader>A` until it goes, uses Claude through `scripts/claude-acp`.
 
 ## Publishing
 

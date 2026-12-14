@@ -25,7 +25,7 @@ avante.setup({
 		auto_suggestions = false, -- Experimental stage
 		auto_suggestions_respect_ignore = false,
 		auto_set_highlight_group = true,
-		auto_set_keymaps = true,
+		auto_set_keymaps = false, -- <leader>a is handy.nvim's; avante's own are on <leader>A (keybinds.lua)
 		auto_apply_diff_after_generation = true,
 		jump_result_buffer_on_finish = false,
 		support_paste_from_clipboard = false,

@@ -57,7 +57,7 @@ local function self_closing_tags(ctx)
 end
 
 require("render-markdown").setup({
-	file_types = { "markdown", "Avante", "AvanteInput", "octo", "gitcommit" },
+	file_types = { "markdown", "handy", "Avante", "AvanteInput", "octo", "gitcommit" },
 	html = { tag = html_tags },
 	-- snacks.image draws mermaid blocks as diagrams; a code-block background
 	-- and "mermaid" label around the diagram would just be noise
