@@ -1,0 +1,7 @@
+#!/bin/sh
+# rtk's Claude Code Bash hook, except in auto mode. There the hook rewrites a command
+# (git status -> rtk git status) after auto mode approved it, and auto mode then refuses to
+# run it ("a hook changed this call's input after auto mode reviewed it").
+in=$(cat)
+[ "$(printf '%s' "$in" | jq -r '.permission_mode // empty')" = auto ] && exit 0
+printf '%s' "$in" | exec rtk hook claude

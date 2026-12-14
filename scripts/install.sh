@@ -194,17 +194,37 @@ step_cargo-tools() {
     [ -x "$cargo" ] || cargo=cargo # beam: Portage's Rust
     "$cargo" install --locked ast-grep
     "$cargo" install --locked --git https://github.com/rtk-ai/rtk rtk
-    # The hook alone: RTK.md is linked from the dotfiles (step link)
+    # The hook alone: RTK.md is linked from the dotfiles (step link). Then it runs through
+    # scripts/rtk-hook, which leaves auto-mode sessions alone (see there); rtk init adds its
+    # own hook back whenever it's missing, hence the dedupe.
     (cd /tmp && PATH=$HOME/.cargo/bin:$PATH rtk init -g --hook-only --auto-patch)
+    local settings=~/.claude/settings.json tmp
+    tmp=$(mktemp)
+    jq --arg hook "$DOTFILES/scripts/rtk-hook" '.hooks.PreToolUse |= (map(
+        .hooks |= map(if .command == "rtk hook claude" then .command = $hook else . end)) |
+        reduce .[] as $h ([]; if index([$h]) then . else . + [$h] end))' \
+        "$settings" >"$tmp"
+    mv "$tmp" "$settings"
 }
 
-# The installer also updates its own install; a claude installed some other way updates itself
+# The installer also updates its own install; a claude installed some other way updates itself.
+# Then adds the allow rules every machine's sessions need to ~/.claude/settings.json (kept
+# beside any others there): auto mode refuses pushing, tagging and releasing even when asked to.
+# The rtk forms are what its Bash hook rewrites those commands to.
 step_claude() {
     if command -v claude >/dev/null && [ ! -x ~/.local/bin/claude ]; then
         claude update
     else
         curl -fsSL https://claude.ai/install.sh | bash
     fi
+    local settings=~/.claude/settings.json tmp
+    mkdir -p ~/.claude
+    [ -s "$settings" ] || echo '{}' >"$settings"
+    tmp=$(mktemp)
+    jq '.permissions.allow = ((.permissions.allow // []) + [
+        "Bash(git push:*)", "Bash(rtk git push:*)", "Bash(git tag:*)",
+        "Bash(gh release create:*)", "Bash(rtk gh release create:*)"] | unique)' "$settings" >"$tmp"
+    mv "$tmp" "$settings"
 }
 
 step_link() {
