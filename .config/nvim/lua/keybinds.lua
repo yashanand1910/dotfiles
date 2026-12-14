@@ -714,6 +714,8 @@ local key_opt = {
 	{ "n", "<leader>ab", function() require("handy").add_file() end, "Handy: add this file" },
 	{ "n", "<leader>ad", function() require("handy").add_diagnostics() end, "Handy: add diagnostics" },
 	{ "n", "<leader>ax", function() require("handy.chat").stop() end, "Handy: stop" },
+	{ "n", "<leader>ar", function() require("handy.review").open("turn") end, "Handy: review the last turn" },
+	{ "n", "<leader>aR", function() require("handy.review").open("session") end, "Handy: review the session" },
 
 	-- Avante (until handy.nvim replaces it; <leader>a is handy.nvim) --
 	{ "n", "<leader>Aa", ":AvanteAsk<CR>", "Avante ask" },
