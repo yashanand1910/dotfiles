@@ -198,6 +198,18 @@ with the session's own login. Every other lab's models go through OpenRouter as
   takes the setting out again, so Claude Code talks to Anthropic directly.
 - Logs: `journalctl --user -u gateway` (beam: `/var/log/gateway.log`).
 
+## Project sweeps
+
+`/handy-sweep` inspects the Handy ecosystem without making changes. Use `/handy-sweep quick`
+for recent regressions, `/handy-sweep reliability fix` to inspect and plan fixes, or
+`/handy-sweep repeat` for the previous scope (read-only unless you add `fix`).
+
+- [SWEEP.md](.claude/SWEEP.md) is the common process, read on demand.
+- For another project, add `.claude/skills/<project>-sweep/SKILL.md` following the
+  [Handy example](.claude/skills/handy-sweep/SKILL.md). Keep only public-safe checks here.
+  `scripts/install.sh link` links each skill separately; other machines pick them up on `./update`.
+- Keep private cases and handoffs in the project's Claude memory, synced separately as below.
+
 ## Claude history
 
 Global memory and instructions (`.claude/`) are in this repo. Each project's memory, the

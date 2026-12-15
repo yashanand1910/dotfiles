@@ -242,6 +242,11 @@ step_link() {
     for f in "$DOTFILES"/.claude/*.md; do
         link "$f" ~/.claude/"$(basename "$f")"
     done
+    # Link individual skills, not the directory: machines can have their own too.
+    for f in "$DOTFILES"/.claude/skills/*; do
+        [ -f "$f/SKILL.md" ] || continue
+        link "$f" ~/.claude/skills/"$(basename "$f")"
+    done
 }
 
 # nvim's plugins (lazy.nvim), installed and built now rather than on the first nvim, which
