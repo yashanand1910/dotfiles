@@ -20,7 +20,6 @@ Feel free to use it. Everything except the private image works without my keys.
 | `scripts/install.sh` | Installs the environment, one step at a time; used by both the image and hosts |
 | `scripts/bootstrap`, `scripts/nuke` | Set up / tear down an Ubuntu host |
 | `gateway/` | The model gateway's config (see Model gateway) |
-| `agentd/` | Server for [Handy](https://github.com/yashanand1910/handy), my iPhone/iPad app for Claude sessions (see its README) |
 | `scripts/` (rest) | Small desktop helpers (tmux, Hyprland, boot, browser) |
 | `Dockerfile`, `private.Dockerfile`, `entrypoint` | Dev images |
 | `update` | Bring this machine up to date: pull, then apply (Ubuntu: every install step; elsewhere the user steps, listing missing tools) |
@@ -54,7 +53,7 @@ top of the script, and anything without a pin installs the latest release.
 | `nvim-plugins` | Installs and builds nvim's plugins (and updates them on reruns), so the first nvim doesn't have to |
 | `claude-history` | Syncs Claude Code project memory, transcripts and prompt history with every machine (see Claude history) |
 | `gateway` | Runs the model gateway as a service and points Claude Code at it (see Model gateway) |
-| `agentd` | Builds agentd and runs it, plus its Cloudflare tunnel, as services (see `agentd/README.md`) |
+| `agentd` | Builds agentd and runs it, plus its Cloudflare tunnel, as services (agentd is in the [handy](https://github.com/yashanand1910/handy) repo, `~/code/handy`) |
 
 The steps up to `cloudflared` run as root and the rest as your user.
 
@@ -103,7 +102,7 @@ checkout. `update` builds it with `$HOME` as the context, so these need to exist
 - `~/.gnupg/public.key` and `~/.gnupg/private.key`
 - `~/.oh-my-zsh/custom/env.zsh`
 - `~/.config/agentd/` and `~/.cloudflared/`: only agentd's `token`, `apns.p8` and `apns.env`,
-  and Cloudflare's `cert.pem`, whichever exist (see `agentd/README.md`)
+  and Cloudflare's `cert.pem`, whichever exist (see the handy repo's `agentd/README.md`)
 - `GITHUB_KEY` and `DOCKERHUB_KEY` in the environment (passed as build secrets, so they
   don't show up in `docker history`)
 
@@ -170,7 +169,7 @@ then run `:PlugInstall`.
   `make`/cargo. Treesitter compiles its parsers and Mason installs the language servers
   in the background. Check progress with `:Lazy` and `:Mason`.
 - **tmux**: press `prefix + I` to install the plugins.
-- **Claude Code**: run `claude` once to log in. agentd runs the sessions (hosted, see
+- **Claude Code**: run `claude` once to log in. agentd runs the sessions (hosted, see the handy repo's
   `agentd/README.md`) and handy.nvim (`<leader>a`, `.config/nvim/lua/handy`) shows them in
   nvim.
 

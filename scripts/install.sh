@@ -149,7 +149,7 @@ step_k8s() {
     rm -rf "$tmp"
 }
 
-# Publishes agentd at handy-<name>.yashanand.dev (see agentd/README.md)
+# Publishes agentd at handy-<name>.yashanand.dev (see the handy repo's agentd/README.md)
 step_cloudflared() {
     local tmp
     tmp=$(mktemp -d)
@@ -343,8 +343,8 @@ EOF
     return 1
 }
 
-# agentd for the Handy app, published at https://handy-<name>.yashanand.dev through a
-# Cloudflare tunnel. Name: $AGENTD_NAME, else the last one used here, else the hostname.
+# agentd (in the handy repo) for the Handy app, published at https://handy-<name>.yashanand.dev
+# through a Cloudflare tunnel. Name: $AGENTD_NAME, else the last one used here, else the hostname.
 # Needs ~/.cloudflared/cert.pem (from the private image, or `cloudflared tunnel login`).
 # Safe to rerun: reuses the token and tunnel, rebuilds agentd and restarts it.
 step_agentd() {
@@ -354,7 +354,14 @@ step_agentd() {
     name=${AGENTD_NAME:-$(cat "$conf/name" 2>/dev/null || hostname -s)}
     echo "$name" >"$conf/name"
     [ -s "$conf/token" ] || (umask 077 && openssl rand -hex 24 >"$conf/token")
-    (cd "$DOTFILES/agentd" && go build -o ~/.local/bin/agentd .)
+    # agentd lives in the handy repo (~/code/handy/agentd): build what's on its main
+    local src=~/code/handy
+    if [ -d "$src/.git" ]; then
+        git -C "$src" pull --ff-only -q || echo "Couldn't pull $src; building what's checked out" >&2
+    else
+        git clone -q https://github.com/yashanand1910/handy "$src"
+    fi
+    (cd "$src/agentd" && go build -o ~/.local/bin/agentd .)
     ~/.local/bin/agentd install-hooks # Claude Code tells agentd about every session
 
     cf=$(command -v cloudflared)
