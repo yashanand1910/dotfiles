@@ -196,6 +196,10 @@ with the session's own login. Every other lab's models go through OpenRouter as
 - The step restarts the gateway only when LiteLLM, its config or Claude Code's version
   changed, since a restart interrupts requests in flight. If it doesn't come up, the step
   takes the setting out again, so Claude Code talks to Anthropic directly.
+- Sessions on non-Claude models get auto mode's permission checks from the gateway
+  (`handy-reviewer`: GPT-6.2 Sol, then Gemini Flash on OpenRouter when ChatGPT's limit is hit),
+  so they don't need Anthropic's quota. Claude sessions keep Anthropic's own checks. With no
+  verdict, an action that needs one is blocked or asks.
 - Logs: `journalctl --user -u gateway` (beam: `/var/log/gateway.log`).
 
 ## Project sweeps

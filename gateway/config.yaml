@@ -19,10 +19,27 @@ model_list:
       model: "openai/responses/*"
       api_base: "http://127.0.0.1:7787/chatgpt/v1"
       api_key: os.environ/AGENTD_TOKEN
+  # Auto mode's permission checks for sessions on non-Claude models (Claude sessions keep
+  # Anthropic's own). Its own route, so the fallback below never switches a chat's model.
+  - model_name: "handy-reviewer"
+    litellm_params:
+      model: "openai/responses/gpt-6.2-sol"
+      api_base: "http://127.0.0.1:7787/chatgpt/v1"
+      api_key: os.environ/AGENTD_TOKEN
+  - model_name: "handy-reviewer-fallback"
+    litellm_params:
+      model: "openrouter/google/gemini-3.8-flash"
+      api_key: os.environ/OPENROUTER_API_KEY
 
 litellm_settings:
   telemetry: false
 
+# The ChatGPT plan's weekly limit would otherwise stop every check until it resets
+router_settings:
+  fallbacks: [{"handy-reviewer": ["handy-reviewer-fallback"]}]
+
 general_settings:
   # Claude Code's own headers (x-app, its session id) reach Anthropic as they would directly
   forward_client_headers_to_llm_api: true
+  # A check that gets no verdict blocks the action (or asks), never allows it
+  safeguards_classifier_model: handy-reviewer
