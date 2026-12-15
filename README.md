@@ -170,7 +170,7 @@ then run `:PlugInstall`.
   in the background. Check progress with `:Lazy` and `:Mason`.
 - **tmux**: press `prefix + I` to install the plugins.
 - **Claude Code**: run `claude` once to log in. agentd runs the sessions (hosted, see the handy repo's
-  `agentd/README.md`) and handy.nvim (`<leader>a`, `.config/nvim/lua/handy`) shows them in
+  `agentd/README.md`) and [handy.nvim](https://github.com/yashanand1910/handy.nvim) (`<leader>a`) shows them in
   nvim.
 
 ## Publishing

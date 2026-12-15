@@ -207,6 +207,7 @@ local plugins = {
 		lazy = false,
 		build = ":TSUpdate",
 	}, --> Incremental highlighting
+	"yashanand1910/handy.nvim", --> Claude Code sessions run by agentd (set up in config/handy.lua)
 	{
 		"nvim-telescope/telescope.nvim", --> Expandable fuzzy finer
 		opts = {

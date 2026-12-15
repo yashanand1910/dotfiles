@@ -704,7 +704,7 @@ local key_opt = {
 	{ "n", "<leader>vi", ":VimuxInspectRunner<CR>", "Tmux inspect" },
 	{ "n", "<leader>vv", ":VimuxRunLastCommand<CR>", "Tmux last command" },
 
-	-- Handy (lua/handy: sessions run by agentd) --
+	-- Handy (handy.nvim: sessions run by agentd) --
 	{ "n", "<leader>aa", function() require("handy").toggle() end, "Handy chat" },
 	{ "v", "<leader>aa", function() require("handy").ask_selection(false) end, "Handy: ask about the selection" },
 	{ "n", "<leader>an", function() require("handy").new() end, "Handy: new chat here" },
