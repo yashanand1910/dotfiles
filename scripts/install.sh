@@ -362,6 +362,18 @@ step_agentd() {
         git clone -q https://github.com/yashanand1910/handy "$src"
     fi
     (cd "$src/agentd" && go build -o ~/.local/bin/agentd .)
+    # agentd's optional features (its settings.go), as this setup uses them
+    cat >"$conf/config.json" <<'EOF'
+{
+  "domain": "yashanand.dev",
+  "dotfiles": "~/code/dotfiles",
+  "spawn": {
+    "keyName": "yash-master",
+    "sshKey": "~/.ssh/master",
+    "bootstrap": "https://raw.githubusercontent.com/yashanand1910/dotfiles/stable/scripts/bootstrap"
+  }
+}
+EOF
     ~/.local/bin/agentd install-hooks # Claude Code tells agentd about every session
 
     cf=$(command -v cloudflared)
