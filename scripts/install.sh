@@ -370,7 +370,8 @@ step_agentd() {
   "spawn": {
     "keyName": "yash-master",
     "sshKey": "~/.ssh/master",
-    "bootstrap": "https://raw.githubusercontent.com/yashanand1910/dotfiles/stable/scripts/bootstrap"
+    "bootstrap": "https://raw.githubusercontent.com/yashanand1910/dotfiles/stable/scripts/bootstrap",
+    "namePrefix": "yash-"
   }
 }
 EOF
