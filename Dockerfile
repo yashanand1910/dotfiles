@@ -23,6 +23,7 @@ RUN install.sh go
 RUN install.sh tools
 RUN install.sh gh
 RUN install.sh k8s
+RUN install.sh aws
 
 # Setup user
 RUN <<EOT
@@ -44,6 +45,7 @@ RUN install.sh tmux
 RUN install.sh rust
 RUN install.sh claude
 RUN install.sh cargo-tools
+RUN install.sh aws-toolkit
 
 # Setup dotfiles (symlinked from ~/code/dotfiles, like on a host)
 COPY --chown=${USER}:${USER} . code/dotfiles

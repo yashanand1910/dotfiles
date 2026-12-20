@@ -32,7 +32,7 @@ INSTALL="$DOTFILES/scripts/install.sh"
 
 # Leave a pre-existing docker / nvidia toolkit alone, and remember that for nuke
 mkdir -p "$STATE"
-steps=(packages nvim node go tools gh k8s cloudflared)
+steps=(packages nvim node go tools gh k8s aws cloudflared)
 if command -v docker >/dev/null; then
     touch "$STATE/had-docker"
 elif [ ! -e "$STATE/had-docker" ]; then
@@ -49,7 +49,7 @@ sudo "$INSTALL" "${steps[@]}"
 sudo systemctl restart docker
 sudo usermod -aG docker "$USER"
 
-"$INSTALL" zsh tmux rust claude cargo-tools
+"$INSTALL" zsh tmux rust claude cargo-tools aws-toolkit
 
 # Copy keys and credentials out of the private image
 sudo docker pull "$IMAGE" || { sudo docker login -u yashanand1910 && sudo docker pull "$IMAGE"; }

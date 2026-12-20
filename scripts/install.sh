@@ -3,8 +3,8 @@
 # scripts/bootstrap so the image and Ubuntu hosts stay in sync.
 #
 # Usage: install.sh <step>...
-#   root steps: packages docker-cli docker-engine nvidia nvim node go tools gh k8s
-#   user steps: zsh tmux rust claude cargo-tools link nvim-plugins claude-history gateway
+#   root steps: packages docker-cli docker-engine nvidia nvim node go tools gh k8s aws
+#   user steps: zsh tmux rust claude cargo-tools aws-toolkit link nvim-plugins claude-history gateway
 
 set -euo pipefail
 
@@ -149,6 +149,16 @@ step_k8s() {
     rm -rf "$tmp"
 }
 
+# AWS CLI v2 (updates it in place on reruns)
+step_aws() {
+    local tmp
+    tmp=$(mktemp -d)
+    curl -fsSL -o "$tmp/aws.zip" "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip"
+    unzip -q "$tmp/aws.zip" -d "$tmp"
+    "$tmp/aws/install" --update
+    rm -rf "$tmp"
+}
+
 # Publishes agentd at handy-<name>.yashanand.dev (see the handy repo's agentd/README.md)
 step_cloudflared() {
     local tmp
@@ -225,6 +235,22 @@ step_claude() {
         "Bash(git push:*)", "Bash(rtk git push:*)", "Bash(git tag:*)",
         "Bash(gh release create:*)", "Bash(rtk gh release create:*)"] | unique)' "$settings" >"$tmp"
     mv "$tmp" "$settings"
+}
+
+# The AWS Agent Toolkit for Claude Code: AWS skills in ~/.claude/skills, a startup hook that
+# updates them, and the AWS MCP server, which runs through uvx (hence uv). Neither needs
+# credentials; the MCP server signs with whatever the session has (env.zsh: the cedana account).
+step_aws-toolkit() {
+    if [ -x ~/.local/bin/uv ]; then
+        ~/.local/bin/uv self update
+    elif ! command -v uv >/dev/null; then
+        curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
+    fi
+    if command -v aws >/dev/null; then
+        aws configure agent-toolkit --yes
+    else
+        echo "No aws CLI here: skipping the AWS Agent Toolkit"
+    fi
 }
 
 step_link() {

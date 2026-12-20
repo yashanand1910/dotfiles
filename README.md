@@ -44,11 +44,14 @@ top of the script, and anything without a pin installs the latest release.
 | `tools` | ripgrep, fd, btop, lazydocker, tree-sitter CLI |
 | `gh` | GitHub CLI |
 | `k8s` | kubectl, k9s, helm |
+| `aws` | AWS CLI v2 |
 | `cloudflared` | Cloudflare tunnel client |
 | `zsh` | oh-my-zsh, zsh-autosuggestions, zsh-syntax-highlighting, zsh-claude-code, fzf |
 | `tmux` | tpm |
 | `rust` | rustup (stable) |
 | `claude` | Claude Code |
+| `cargo-tools` | rtk (with its Claude Code hook) and ast-grep |
+| `aws-toolkit` | uv, and the AWS Agent Toolkit for Claude Code: AWS skills, their update hook and the AWS MCP server (signs as whichever AWS credentials the session has: `env.zsh`'s cedana keys) |
 | `link` | Symlinks this repo into `$HOME` (anything already there is moved to `*.bak`) |
 | `nvim-plugins` | Installs and builds nvim's plugins (and updates them on reruns), so the first nvim doesn't have to |
 | `claude-history` | Syncs Claude Code project memory, transcripts and prompt history with every machine (see Claude history) |

@@ -15,9 +15,9 @@ set -euo pipefail
 # All in a function, so bash has read it all before the pull below can change this file
 main() {
     cd "$(dirname "$0")"
-    local install=$PWD/scripts/install.sh root=() user=(zsh tmux rust claude cargo-tools link nvim-plugins claude-history gateway)
+    local install=$PWD/scripts/install.sh root=() user=(zsh tmux rust claude cargo-tools aws-toolkit link nvim-plugins claude-history gateway)
     if command -v apt-get >/dev/null && { sudo -n true 2>/dev/null || [ -t 0 ]; }; then
-        root=(packages nvim node go tools gh k8s cloudflared)
+        root=(packages nvim node go tools gh k8s aws cloudflared)
     fi
     # Only where agentd is already set up (scripts/bootstrap, or `install.sh agentd`)
     [ ! -s ~/.config/agentd/name ] || user+=(agentd)
@@ -46,7 +46,7 @@ main() {
 
     if ! command -v apt-get >/dev/null; then
         local missing=() c
-        for c in git zsh tmux jq cmake nvim node go rg fd btop gh kubectl k9s helm cloudflared docker tree-sitter lazydocker; do
+        for c in git zsh tmux jq cmake nvim node go rg fd btop gh kubectl k9s helm cloudflared docker tree-sitter lazydocker aws; do
             command -v "$c" >/dev/null || missing+=("$c")
         done
         docker buildx version >/dev/null 2>&1 || missing+=(docker-buildx)
