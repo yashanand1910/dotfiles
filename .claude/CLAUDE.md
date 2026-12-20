@@ -77,3 +77,4 @@ Yash's standing preferences, for every project. Save new cross-project preferenc
 @memory/cedana-cross-repo.md
 @memory/local-machine.md
 @memory/handy.md
+@memory/websites.md
