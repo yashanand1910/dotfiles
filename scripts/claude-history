@@ -105,8 +105,17 @@ cat >"$GIT_DIR/info/exclude" <<EOF
 !/projects/$canon/
 !/projects/$canon-*/
 EOF
-find "$claude/projects" -type f -size +$((MAX_SIZE >> 20))M -printf '/projects/%P\n' >>"$GIT_DIR/info/exclude"
-grep '^/projects/.*/' "$GIT_DIR/info/exclude" | sed 's/^/claude-history: too big to sync: /' >&2 || true
+# Files too big for GitHub: a new one is excluded; one already in the repo (it grew past the
+# limit) keeps the repo's last copy, since excluding doesn't stop git tracking it
+find "$claude/projects" -type f -size +$((MAX_SIZE >> 20))M -printf 'projects/%P\n' |
+    while IFS= read -r f; do
+        echo "claude-history: too big to sync: /$f" >&2
+        if git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then
+            git update-index --skip-worktree -- "$f"
+        else
+            echo "/$f" >>"$GIT_DIR/info/exclude"
+        fi
+    done
 cat >"$GIT_DIR/info/attributes" <<EOF
 *.jsonl merge=union
 *.md merge=union
