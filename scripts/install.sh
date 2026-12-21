@@ -361,14 +361,15 @@ EOF
     for i in $(seq 60); do
         if curl -fs http://127.0.0.1:7788/health/liveliness >/dev/null; then
             jq --arg key "$(cat "$conf/key")" '.env.ANTHROPIC_BASE_URL = "http://127.0.0.1:7788"
-                | .env.ANTHROPIC_CUSTOM_HEADERS = "x-litellm-api-key: Bearer \($key)"' "$settings" >"$tmp"
+                | .env.ANTHROPIC_CUSTOM_HEADERS = "x-litellm-api-key: Bearer \($key)"
+                | .env.CLAUDE_CODE_AUTO_MODE_MODEL = "handy-classifier"' "$settings" >"$tmp"
             mv "$tmp" "$settings"
             return
         fi
         sleep 1
     done
     # Never leave Claude Code pointing at a gateway that doesn't answer
-    jq 'del(.env.ANTHROPIC_BASE_URL, .env.ANTHROPIC_CUSTOM_HEADERS)' "$settings" >"$tmp"
+    jq 'del(.env.ANTHROPIC_BASE_URL, .env.ANTHROPIC_CUSTOM_HEADERS, .env.CLAUDE_CODE_AUTO_MODE_MODEL)' "$settings" >"$tmp"
     mv "$tmp" "$settings"
     echo "The gateway didn't start (journalctl --user -u gateway); Claude Code talks to Anthropic directly" >&2
     return 1

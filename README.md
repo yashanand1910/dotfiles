@@ -201,8 +201,11 @@ with the session's own login. Every other lab's models go through OpenRouter as
   takes the setting out again, so Claude Code talks to Anthropic directly.
 - Sessions on non-Claude models get auto mode's permission checks from the gateway
   (`handy-reviewer`: GPT-6.2 Sol, then Gemini Flash on OpenRouter when ChatGPT's limit is hit),
-  so they don't need Anthropic's quota. Claude sessions keep Anthropic's own checks. With no
-  verdict, an action that needs one is blocked or asks.
+  so they don't need Anthropic's quota. Claude sessions keep Anthropic's own checks. A session
+  that stops getting those checks (after a Claude 429, say) makes its own classifier requests,
+  which go to `handy-classifier` (`CLAUDE_CODE_AUTO_MODE_MODEL`): Sonnet, then Gemini Flash
+  when Claude's limit is hit, so auto mode keeps working (each check then takes 20–40 s).
+  With no verdict, an action that needs one is blocked or asks.
 - Logs: `journalctl --user -u gateway` (beam: `/var/log/gateway.log`).
 
 ## Project sweeps

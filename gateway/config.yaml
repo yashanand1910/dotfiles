@@ -30,13 +30,23 @@ model_list:
     litellm_params:
       model: "openrouter/google/gemini-3.8-flash"
       api_key: os.environ/OPENROUTER_API_KEY
+  # Claude Code's own auto mode checks (CLAUDE_CODE_AUTO_MODE_MODEL), used when a session
+  # stops getting the checks above, e.g. after a Claude 429. Sonnet with the caller's login as
+  # usual; Gemini Flash when Claude's limit is hit (not ChatGPT: its limit errors are slow).
+  - model_name: "handy-classifier"
+    litellm_params:
+      model: "anthropic/claude-sonnet-5"
 
 litellm_settings:
   telemetry: false
 
-# The ChatGPT plan's weekly limit would otherwise stop every check until it resets
+# A plan's limit (ChatGPT's week, Claude's 5 hours) would otherwise stop every check until it
+# resets. No retries first: a limit error doesn't clear in seconds.
 router_settings:
-  fallbacks: [{"handy-reviewer": ["handy-reviewer-fallback"]}]
+  fallbacks: [{"handy-reviewer": ["handy-reviewer-fallback"]}, {"handy-classifier": ["handy-reviewer-fallback"]}]
+  model_group_retry_policy:
+    handy-reviewer: {"BadRequestErrorRetries": 0, "RateLimitErrorRetries": 0}
+    handy-classifier: {"RateLimitErrorRetries": 0}
 
 general_settings:
   # Claude Code's own headers (x-app, its session id) reach Anthropic as they would directly
