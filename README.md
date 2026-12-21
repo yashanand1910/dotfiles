@@ -213,12 +213,13 @@ with the session's own login. Every other lab's models go through OpenRouter as
 
 `deck <slides.md> [dir]` presents a markdown deck ([presenterm](https://github.com/mfontanini/presenterm)
 syntax) full screen in its own tmux session, from kitty or Rootshell alike. `prefix + S`
-shows or hides my own zsh beside the slide. It starts in `[dir]` (default: the deck's
-folder), sources the deck's `deck.zsh` there if there is one, and keeps its state while
-hidden. `prefix + O` opens a link shown on the slide in the browser of the device driving
+shows or hides my own zsh beside the slide, and my usual splits (`prefix + %` or `"`) add
+more. Every shell starts in `[dir]` (default: the deck's folder) and sources the deck's
+`deck.zsh` there if there is one; the `S` shell keeps its state while hidden. Keep
+`deck.zsh` quick to source: start anything slow in the background. `prefix + O` opens a link shown on the slide in the browser of the device driving
 the terminal (`scripts/open-url`), with a menu when there are several. Images
-(`![](pic.png)`, `![image:width:50%](pic.png)`) use the kitty graphics protocol through
-tmux. In the slides: space and arrows move, `Ctrl-e` runs a `+exec` snippet, `Ctrl-p`
+(`![](pic.png)`, `![image:width:50%](pic.png)`) go through tmux as iTerm2 images (PNG, small
+over ssh), or kitty's protocol when the terminal is kitty; keep them near the size shown. In the slides: space and arrows move, `Ctrl-e` runs a `+exec` snippet, `Ctrl-p`
 lists the slides, `q` ends the deck and returns to the previous session.
 
 ## Project sweeps

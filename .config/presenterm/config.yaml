@@ -8,8 +8,3 @@ defaults:
 snippet:
   exec:
     enable: true
-transition:
-  duration_millis: 300
-  frames: 20
-  animation:
-    style: fade

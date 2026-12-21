@@ -5,11 +5,14 @@
 #   deck <slides.md> [dir]   present; [dir] is where the shell starts (default: the deck's dir),
 #                            and its deck.zsh, if any, is sourced there
 #   prefix + S               show or hide the shell beside the slide
+#   prefix + % or "          another shell, beside or below (any split in a deck sources deck.zsh)
 #   prefix + O               open a link shown on the slide (a menu when there are several)
 #
 # In the slides: space/arrows move, Ctrl-e runs a `+exec` snippet, Ctrl-p lists slides,
-# q ends the deck. Images use the kitty graphics protocol, which both kitty and Rootshell
-# speak, through tmux (allow-passthrough in .tmux.conf). The shell keeps its state while
+# q ends the deck. Images go through tmux (allow-passthrough in .tmux.conf) as iTerm2
+# images (compressed PNG, ~50x smaller than raw RGBA over ssh; Rootshell reads them), or as
+# kitty's own protocol when the terminal is kitty, which has no iTerm2 images. Keep images
+# near the size they are shown (800 px wide is plenty). The shell keeps its state while
 # hidden, in the window `shell` of the deck's session.
 set -euo pipefail
 
@@ -18,19 +21,27 @@ here=$(dirname "$(realpath "$0")")
 die() { tmux display-message "deck: $*" 2>/dev/null || true; echo "deck: $*" >&2; exit 1; }
 
 present() {
-    local slides dir session
+    local slides dir session term images
     slides=$(realpath "$1")
     [ -f "$slides" ] || die "no such file: $1"
     dir=$(realpath "${2:-$(dirname "$slides")}")
     session=deck-$(basename "$slides" .md | tr -c 'a-zA-Z0-9\n' -)
+    term=$TERM
+    [ -n "${TMUX:-}" ] && term=$(tmux display-message -p '#{client_termname}')
+    images=iterm2
+    [ "$term" = xterm-kitty ] && images=kitty-remote
 
     if ! tmux has-session -t "=$session" 2>/dev/null; then
         # The deck's session, shell included, ends with the slides (q)
         tmux new-session -d -s "$session" -n slides -c "$dir" \
-            "presenterm --present --image-protocol kitty-remote --enable-snippet-execution '$slides'; tmux kill-session -t '=$session'"
+            "presenterm --present --image-protocol $images --enable-snippet-execution '$slides'; tmux kill-session -t '=$session'"
         tmux set-option -t "$session" status off
         tmux set-option -t "$session" detach-on-destroy previous
         tmux set-option -t "$session" @deck-dir "$dir"
+        # Every new pane in the deck (S, or my own splits) gets the deck's shell setup, typed so
+        # the audience sees it
+        [ -f "$dir/deck.zsh" ] &&
+            tmux set-hook -t "$session" after-split-window "send-keys 'source ${dir/#$HOME/\~}/deck.zsh' Enter"
     fi
     if [ -n "${TMUX:-}" ]; then
         tmux switch-client -t "=$session"
@@ -55,8 +66,6 @@ toggle_shell() {
         dir=$(tmux show -v -t "$session" @deck-dir)
         shell=$(tmux split-window -h -l 45% -t "$slides" -c "$dir" -P -F '#{pane_id}')
         tmux set-option -p -t "$shell" @deck-shell 1
-        # A deck's own shell setup (helpers, credentials), typed so the audience sees it
-        [ -f "$dir/deck.zsh" ] && tmux send-keys -t "$shell" 'source deck.zsh' Enter
     elif [ "$(tmux display -p -t "$shell" '#{window_name}')" = slides ]; then
         tmux break-pane -d -s "$shell" -n shell
         tmux select-pane -t "$slides"
@@ -86,6 +95,6 @@ open_link() {
 case ${1:-} in
 shell) toggle_shell "$2" ;;
 open) open_link "$2" ;;
-"" | -h | --help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+"" | -h | --help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
 *) present "$@" ;;
 esac
