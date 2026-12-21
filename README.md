@@ -15,6 +15,7 @@ Feel free to use it. Everything except the private image works without my keys.
 | `.tmux.conf` | tmux config (plugins via tpm) |
 | `.config/nvim/` | Neovim config, see `init.lua` |
 | `.config/{hypr,kitty,mako,tofi,btop,qutebrowser}/` | Desktop configs |
+| `.config/presenterm/` | Slides config for `scripts/deck` |
 | `.gitconfig`, `.gitignore`, `.vimrc` | Misc dotfiles |
 | `.claude/` | Global Claude Code instructions (linked into `~/.claude`) |
 | `scripts/install.sh` | Installs the environment, one step at a time; used by both the image and hosts |
@@ -50,7 +51,7 @@ top of the script, and anything without a pin installs the latest release.
 | `tmux` | tpm |
 | `rust` | rustup (stable) |
 | `claude` | Claude Code |
-| `cargo-tools` | rtk (with its Claude Code hook) and ast-grep |
+| `cargo-tools` | rtk (with its Claude Code hook), ast-grep and presenterm |
 | `aws-toolkit` | uv, and the AWS Agent Toolkit for Claude Code: AWS skills, their update hook and the AWS MCP server (signs as whichever AWS credentials the session has: `env.zsh`'s cedana keys) |
 | `link` | Symlinks this repo into `$HOME` (anything already there is moved to `*.bak`) |
 | `nvim-plugins` | Installs and builds nvim's plugins (and updates them on reruns), so the first nvim doesn't have to |
@@ -207,6 +208,18 @@ with the session's own login. Every other lab's models go through OpenRouter as
   when Claude's limit is hit, so auto mode keeps working (each check then takes 20–40 s).
   With no verdict, an action that needs one is blocked or asks.
 - Logs: `journalctl --user -u gateway` (beam: `/var/log/gateway.log`).
+
+## Presentations
+
+`deck <slides.md> [dir]` presents a markdown deck ([presenterm](https://github.com/mfontanini/presenterm)
+syntax) full screen in its own tmux session, from kitty or Rootshell alike. `prefix + S`
+shows or hides my own zsh beside the slide (started in `[dir]`, default the deck's folder;
+it keeps its state while hidden), and `prefix + O` opens a link shown on the slide in the
+browser of the device driving the terminal (`scripts/open-url`), with a menu when there
+are several. Images (`![](pic.png)`, `![image:width:50%](pic.png)`) use the kitty
+graphics protocol through tmux. In the slides: space and arrows move, `Ctrl-e` runs a
+`+exec` snippet, `Ctrl-p` lists the slides, `q` ends the deck and returns to the previous
+session.
 
 ## Project sweeps
 

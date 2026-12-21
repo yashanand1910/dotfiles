@@ -197,12 +197,13 @@ step_rust() {
     fi
 }
 
-# rtk (condenses command output for Claude, through a Bash hook) and ast-grep. cargo skips
-# what's already installed, so an update costs nothing (add --force to upgrade them).
+# rtk (condenses command output for Claude, through a Bash hook), ast-grep and presenterm
+# (slides for scripts/deck). cargo skips what's already installed, so an update costs
+# nothing (add --force to upgrade them).
 step_cargo-tools() {
     local cargo=~/.cargo/bin/cargo
     [ -x "$cargo" ] || cargo=cargo # beam: Portage's Rust
-    "$cargo" install --locked ast-grep
+    "$cargo" install --locked ast-grep presenterm
     "$cargo" install --locked --git https://github.com/rtk-ai/rtk rtk
     # The hook alone: RTK.md is linked from the dotfiles (step link). Then it runs through
     # scripts/rtk-hook, which leaves auto-mode sessions alone (see there); rtk init adds its

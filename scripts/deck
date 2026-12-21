@@ -1,0 +1,86 @@
+#!/bin/bash
+# Terminal presentations: presenterm slides full screen in their own tmux session, with my
+# own zsh one key away beside the slide, and links on a slide one key away in the browser.
+#
+#   deck <slides.md> [dir]   present; [dir] is where the shell starts (default: the deck's dir)
+#   prefix + S               show or hide the shell beside the slide
+#   prefix + O               open a link shown on the slide (a menu when there are several)
+#
+# In the slides: space/arrows move, Ctrl-e runs a `+exec` snippet, Ctrl-p lists slides,
+# q ends the deck. Images use the kitty graphics protocol, which both kitty and Rootshell
+# speak, through tmux (allow-passthrough in .tmux.conf). The shell keeps its state while
+# hidden, in the window `shell` of the deck's session.
+set -euo pipefail
+
+here=$(dirname "$(realpath "$0")")
+
+die() { tmux display-message "deck: $*" 2>/dev/null || true; echo "deck: $*" >&2; exit 1; }
+
+present() {
+    local slides dir session
+    slides=$(realpath "$1")
+    [ -f "$slides" ] || die "no such file: $1"
+    dir=$(realpath "${2:-$(dirname "$slides")}")
+    session=deck-$(basename "$slides" .md | tr -c 'a-zA-Z0-9\n' -)
+
+    if ! tmux has-session -t "=$session" 2>/dev/null; then
+        # The deck's session, shell included, ends with the slides (q)
+        tmux new-session -d -s "$session" -n slides -c "$dir" \
+            "presenterm --present --image-protocol kitty-remote --enable-snippet-execution '$slides'; tmux kill-session -t '=$session'"
+        tmux set-option -t "$session" status off
+        tmux set-option -t "$session" detach-on-destroy previous
+        tmux set-option -t "$session" @deck-dir "$dir"
+    fi
+    if [ -n "${TMUX:-}" ]; then
+        tmux switch-client -t "=$session"
+    else
+        exec tmux attach -t "=$session"
+    fi
+}
+
+# Sets session, slides (the slides pane) and shell (the shell pane, empty before the first S)
+panes() {
+    session=$1
+    [[ $session == deck-* ]] || die "not in a deck (start one with: deck <slides.md>)"
+    slides=$(tmux list-panes -t "=$session:slides" -F '#{pane_id} #{pane_start_command}' |
+        awk '/presenterm/ {print $1; exit}')
+    shell=$(tmux list-panes -s -t "=$session" -F '#{pane_id} #{@deck-shell}' | awk '$2 == 1 {print $1; exit}')
+}
+
+toggle_shell() {
+    panes "$1"
+    if [ -z "$shell" ]; then
+        shell=$(tmux split-window -h -l 45% -t "$slides" -c "$(tmux show -v -t "$session" @deck-dir)" -P -F '#{pane_id}')
+        tmux set-option -p -t "$shell" @deck-shell 1
+    elif [ "$(tmux display -p -t "$shell" '#{window_name}')" = slides ]; then
+        tmux break-pane -d -s "$shell" -n shell
+        tmux select-pane -t "$slides"
+    else
+        tmux join-pane -h -l 45% -s "$shell" -t "$slides"
+    fi
+}
+
+# open-url sends a link to the device driving the terminal (Rootshell: the iPad's browser)
+open_link() {
+    local urls url menu=()
+    panes "$1"
+    urls=$(tmux capture-pane -p -J -t "$slides" | grep -oE 'https?://[^][ <>"'\''`()]+' |
+        sed 's/[.,;:]$//' | awk '!seen[$0]++') || true
+    [ -n "$urls" ] || die "no link on this slide"
+    if [ "$(wc -l <<<"$urls")" -eq 1 ]; then
+        "$here/open-url" "$urls"
+        tmux display-message "deck: opened $urls"
+        return
+    fi
+    while read -r url; do
+        menu+=("$url" "" "run-shell -b \"'$here/open-url' '$url'\"")
+    done <<<"$urls"
+    tmux display-menu -T ' Open ' "${menu[@]}"
+}
+
+case ${1:-} in
+shell) toggle_shell "$2" ;;
+open) open_link "$2" ;;
+"" | -h | --help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+*) present "$@" ;;
+esac

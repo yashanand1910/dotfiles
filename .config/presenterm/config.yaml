@@ -1,0 +1,15 @@
+# presenterm, as scripts/deck runs it
+defaults:
+  # fixed: detecting the terminal's background fails inside tmux
+  theme: dark
+  # both kitty and Rootshell speak kitty graphics; "remote" because the slides often run over ssh
+  image_protocol: kitty-remote
+  validate_overflows: when_developing
+snippet:
+  exec:
+    enable: true
+transition:
+  duration_millis: 300
+  frames: 20
+  animation:
+    style: fade
