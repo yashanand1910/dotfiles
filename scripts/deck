@@ -2,7 +2,8 @@
 # Terminal presentations: presenterm slides full screen in their own tmux session, with my
 # own zsh one key away beside the slide, and links on a slide one key away in the browser.
 #
-#   deck <slides.md> [dir]   present; [dir] is where the shell starts (default: the deck's dir)
+#   deck <slides.md> [dir]   present; [dir] is where the shell starts (default: the deck's dir),
+#                            and its deck.zsh, if any, is sourced there
 #   prefix + S               show or hide the shell beside the slide
 #   prefix + O               open a link shown on the slide (a menu when there are several)
 #
@@ -48,10 +49,14 @@ panes() {
 }
 
 toggle_shell() {
+    local dir
     panes "$1"
     if [ -z "$shell" ]; then
-        shell=$(tmux split-window -h -l 45% -t "$slides" -c "$(tmux show -v -t "$session" @deck-dir)" -P -F '#{pane_id}')
+        dir=$(tmux show -v -t "$session" @deck-dir)
+        shell=$(tmux split-window -h -l 45% -t "$slides" -c "$dir" -P -F '#{pane_id}')
         tmux set-option -p -t "$shell" @deck-shell 1
+        # A deck's own shell setup (helpers, credentials), typed so the audience sees it
+        [ -f "$dir/deck.zsh" ] && tmux send-keys -t "$shell" 'source deck.zsh' Enter
     elif [ "$(tmux display -p -t "$shell" '#{window_name}')" = slides ]; then
         tmux break-pane -d -s "$shell" -n shell
         tmux select-pane -t "$slides"
