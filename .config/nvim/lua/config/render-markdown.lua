@@ -65,11 +65,11 @@ require("render-markdown").setup({
 	custom_handlers = {
 		html = { extends = true, parse = self_closing_tags },
 	},
-	-- handy.nvim's chat and input are nofile buffers, which by default render in
-	-- every mode: then the input would render while you type in it.
+	-- handy.nvim's chat is read-only: stay rendered on the cursor's line too. Its
+	-- input has its own filetype ("handyinput") and isn't rendered.
 	overrides = {
 		filetype = {
-			handy = { render_modes = { "n", "c", "t" } },
+			handy = { anti_conceal = { enabled = false }, quote = { repeat_linebreak = true } },
 		},
 	},
 })

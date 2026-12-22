@@ -1,6 +1,7 @@
 # Handy (iPhone/iPad app for my Claude sessions)
 
 - **Carte blanche until the app is stable (2026-12-04):** ship Handy straight to `main` and commit agentd to dotfiles `stable` without asking each time; run, install and restart things yourself. Still report what changed and what was verified.
+- **handy.nvim too: ship instantly (2026-12-22):** when I ask for changes to it, commit, push to `main`, update the installed plugin (`nvim --headless "+Lazy! update handy.nvim" +qa`) and commit and push the matching dotfiles changes right away. Don't ask first. (Said after a turn ended asking me whether to push: "Always do that instantly when I ask for changes.")
 
 - **Pieces:** the app is `yashanand1910/handy` (SwiftUI, XcodeGen; CI on `main` uploads to TestFlight). Its server is `agentd/` in the same repo (moved out of dotfiles 2026-12-15; dotfiles' `install.sh agentd` builds it from `~/code/handy`): one per dev machine, reached at `https://handy-<name>.yashanand.dev` through a Cloudflare tunnel. Details and the API are in `agentd/README.md`.
 - **A machine's name is its tunnel name** (`handy-<name>`), so a rename means a new tunnel, not just `~/.config/agentd/name`. Never name a non-machine tunnel `handy-*` (agentd's `/machines` lists every one); the relay's is `relay-handy`.
