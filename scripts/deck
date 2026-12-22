@@ -5,7 +5,7 @@
 #   deck <slides.md> [dir]   present; [dir] is where the shell starts (default: the deck's dir),
 #                            and its deck.zsh, if any, is sourced there
 #   prefix + S               show or hide the shell beside the slide
-#   prefix + % or "          another shell, beside or below (any split in a deck sources deck.zsh)
+#   prefix + % or "          another shell, beside or below (any split in a deck has deck.zsh loaded)
 #   prefix + O               open a link shown on the slide (a menu when there are several)
 #
 # In the slides: space/arrows move, Ctrl-e runs a `+exec` snippet, Ctrl-p lists slides,
@@ -35,10 +35,9 @@ present() {
         tmux set-option -t "$session" status off
         tmux set-option -t "$session" detach-on-destroy previous
         tmux set-option -t "$session" @deck-dir "$dir"
-        # Every new pane in the deck (S, or my own splits) gets the deck's shell setup, typed so
-        # the audience sees it
-        [ -f "$dir/deck.zsh" ] &&
-            tmux set-hook -t "$session" after-split-window "send-keys 'source ${dir/#$HOME/\~}/deck.zsh' Enter"
+        # Every new pane in the deck (S, or my own splits) starts with the deck's shell setup: .zshrc
+        # sources DECK_ZSH, so nothing is typed on screen
+        [ -f "$dir/deck.zsh" ] && tmux set-environment -t "$session" DECK_ZSH "$dir/deck.zsh"
     fi
     if [ -n "${TMUX:-}" ]; then
         tmux switch-client -t "=$session"

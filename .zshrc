@@ -299,3 +299,6 @@ if [[  "$(uname)" == "Linux" ]]; then
     # fi
     # neofetch
 fi
+
+# In a deck's tmux session (scripts/deck), the deck's own helpers
+if [[ -n $DECK_ZSH && -f $DECK_ZSH ]]; then source $DECK_ZSH; fi
