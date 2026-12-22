@@ -3,9 +3,10 @@
 # own zsh one key away beside the slide, and links on a slide one key away in the browser.
 #
 #   deck <slides.md> [dir]   present; [dir] is where the shell starts (default: the deck's dir),
-#                            and its deck.zsh, if any, is sourced there
+#                            and the deck's shell file is sourced there: <slides>.zsh beside the
+#                            slides, else [dir]/deck.zsh
 #   prefix + S               show or hide the shell beside the slide
-#   prefix + % or "          another shell, beside or below (any split in a deck has deck.zsh loaded)
+#   prefix + % or "          another shell, beside or below (any split in a deck has the shell file loaded)
 #   prefix + O               open a link shown on the slide (a menu when there are several)
 #
 # In the slides: space/arrows move, Ctrl-e runs a `+exec` snippet, Ctrl-p lists slides,
@@ -22,7 +23,7 @@ here=$(dirname "$(realpath "$0")")
 die() { tmux display-message "deck: $*" 2>/dev/null || true; echo "deck: $*" >&2; exit 1; }
 
 present() {
-    local slides dir session
+    local slides dir session setup
     slides=$(realpath "$1")
     [ -f "$slides" ] || die "no such file: $1"
     dir=$(realpath "${2:-$(dirname "$slides")}")
@@ -37,7 +38,9 @@ present() {
         tmux set-option -t "$session" @deck-dir "$dir"
         # Every new pane in the deck (S, or my own splits) starts with the deck's shell setup: .zshrc
         # sources DECK_ZSH, so nothing is typed on screen
-        [ -f "$dir/deck.zsh" ] && tmux set-environment -t "$session" DECK_ZSH "$dir/deck.zsh"
+        for setup in "${slides%.md}.zsh" "$dir/deck.zsh"; do
+            [ -f "$setup" ] && tmux set-environment -t "$session" DECK_ZSH "$setup" && break
+        done
     fi
     if [ -n "${TMUX:-}" ]; then
         tmux switch-client -t "=$session"
@@ -91,6 +94,6 @@ open_link() {
 case ${1:-} in
 shell) toggle_shell "$2" ;;
 open) open_link "$2" ;;
-"" | -h | --help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
+"" | -h | --help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' ;;
 *) present "$@" ;;
 esac

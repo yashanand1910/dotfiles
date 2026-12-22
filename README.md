@@ -214,9 +214,9 @@ with the session's own login. Every other lab's models go through OpenRouter as
 `deck <slides.md> [dir]` presents a markdown deck ([presenterm](https://github.com/mfontanini/presenterm)
 syntax) full screen in its own tmux session, from kitty or Rootshell alike. `prefix + S`
 shows or hides my own zsh beside the slide, and my usual splits (`prefix + %` or `"`) add
-more. Every shell starts in `[dir]` (default: the deck's folder) with the deck's `deck.zsh`,
-if there is one, already loaded (`.zshrc` does it, nothing is typed); the `S` shell keeps its state while hidden. Keep
-`deck.zsh` quick to source: start anything slow in the background. `prefix + O` opens a link shown on the slide in the browser of the device driving
+more. Every shell starts in `[dir]` (default: the deck's folder) with the deck's
+shell file already loaded (`<slides>.zsh` beside the slides, else `deck.zsh`; `.zshrc` does it, nothing is
+typed); the `S` shell keeps its state while hidden. Keep the file quick to source: start anything slow in the background. `prefix + O` opens a link shown on the slide in the browser of the device driving
 the terminal (`scripts/open-url`), with a menu when there are several. Images
 (`![](pic.png)`, `![image:width:50%](pic.png)`) go through tmux by kitty's protocol, compressed by
 a patch `install.sh cargo-tools` builds presenterm with; keep them near the size shown. In the slides: space and arrows move, `Ctrl-e` runs a `+exec` snippet, `Ctrl-p`
