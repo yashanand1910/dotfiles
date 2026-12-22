@@ -714,7 +714,6 @@ local key_opt = {
 	{ "n", "<leader>ae", function() require("handy").effort() end, "Handy: effort" },
 	{ "n", "<leader>ab", function() require("handy").add_file() end, "Handy: add this file" },
 	{ "n", "<leader>ad", function() require("handy").add_diagnostics() end, "Handy: add diagnostics" },
-	{ "n", "<leader>ap", function() require("handy").add_photo() end, "Handy: add a photo" },
 	{ "n", "<leader>ax", function() require("handy.chat").stop() end, "Handy: stop" },
 	{ "n", "<leader>ar", function() require("handy.review").open("turn") end, "Handy: review the last turn" },
 	{ "n", "<leader>aR", function() require("handy.review").open("session") end, "Handy: review the session" },
