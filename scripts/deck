@@ -9,11 +9,12 @@
 #   prefix + O               open a link shown on the slide (a menu when there are several)
 #
 # In the slides: space/arrows move, Ctrl-e runs a `+exec` snippet, Ctrl-p lists slides,
-# q ends the deck. Images go through tmux (allow-passthrough in .tmux.conf) as iTerm2
-# images (compressed PNG, ~50x smaller than raw RGBA over ssh; Rootshell reads them), or as
-# kitty's own protocol when the terminal is kitty, which has no iTerm2 images. Keep images
-# near the size they are shown (800 px wide is plenty). The shell keeps its state while
-# hidden, in the window `shell` of the deck's session.
+# q ends the deck. Images go through tmux (allow-passthrough in .tmux.conf) by kitty's
+# protocol, which kitty and Rootshell (Ghostty) both have. Inside tmux it ties an image to text
+# cells, so it goes when the slide does; an iTerm2 image is painted over the screen, where tmux
+# can't erase it. install.sh patches presenterm to compress them, or each takes seconds over ssh.
+# Keep images near the size they are shown (800 px wide is plenty). The shell keeps its state
+# while hidden, in the window `shell` of the deck's session.
 set -euo pipefail
 
 here=$(dirname "$(realpath "$0")")
@@ -21,20 +22,16 @@ here=$(dirname "$(realpath "$0")")
 die() { tmux display-message "deck: $*" 2>/dev/null || true; echo "deck: $*" >&2; exit 1; }
 
 present() {
-    local slides dir session term images
+    local slides dir session
     slides=$(realpath "$1")
     [ -f "$slides" ] || die "no such file: $1"
     dir=$(realpath "${2:-$(dirname "$slides")}")
     session=deck-$(basename "$slides" .md | tr -c 'a-zA-Z0-9\n' -)
-    term=$TERM
-    [ -n "${TMUX:-}" ] && term=$(tmux display-message -p '#{client_termname}')
-    images=iterm2
-    [ "$term" = xterm-kitty ] && images=kitty-remote
 
     if ! tmux has-session -t "=$session" 2>/dev/null; then
         # The deck's session, shell included, ends with the slides (q)
         tmux new-session -d -s "$session" -n slides -c "$dir" \
-            "presenterm --present --image-protocol $images --enable-snippet-execution '$slides'; tmux kill-session -t '=$session'"
+            "presenterm --present --image-protocol kitty-remote --enable-snippet-execution '$slides'; tmux kill-session -t '=$session'"
         tmux set-option -t "$session" status off
         tmux set-option -t "$session" detach-on-destroy previous
         tmux set-option -t "$session" @deck-dir "$dir"

@@ -1,0 +1,46 @@
+--- a/src/terminal/image/protocols/kitty.rs
++++ b/src/terminal/image/protocols/kitty.rs
+@@ -6,11 +6,12 @@
+     },
+ };
+ use base64::{Engine, engine::general_purpose::STANDARD};
++use flate2::{Compression, write::ZlibEncoder};
+ use image::{AnimationDecoder, Delay, EncodableLayout, ImageReader, RgbaImage, codecs::gif::GifDecoder};
+ use std::{
+     fmt,
+     fs::{self, File},
+-    io::{self, BufReader},
++    io::{self, BufReader, Write},
+     path::{Path, PathBuf},
+     sync::atomic::{AtomicU32, Ordering},
+ };
+@@ -317,9 +318,11 @@
+     where
+         T: TerminalIo,
+     {
+-        options.push(ControlOption::Medium(TransmissionMedium::Direct));
++        options.extend([ControlOption::Medium(TransmissionMedium::Direct), ControlOption::Zlib]);
+ 
+-        let payload = STANDARD.encode(frame);
++        let mut compressed = ZlibEncoder::new(Vec::new(), Compression::default());
++        compressed.write_all(frame)?;
++        let payload = STANDARD.encode(compressed.finish()?);
+         let chunk_size = 4096;
+         let mut index = 0;
+         while index < payload.len() {
+@@ -471,6 +474,7 @@
+     Quiet(u32),
+     ZIndex(i32),
+     UnicodePlaceholder,
++    Zlib,
+ }
+ 
+ impl fmt::Display for ControlOption {
+@@ -494,6 +498,7 @@
+             Quiet(option) => write!(f, "q={option}"),
+             ZIndex(index) => write!(f, "z={index}"),
+             UnicodePlaceholder => write!(f, "U=1"),
++            Zlib => write!(f, "o=z"),
+         }
+     }
+ }

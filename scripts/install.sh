@@ -197,13 +197,30 @@ step_rust() {
     fi
 }
 
+# presenterm, patched to compress the images it sends by kitty's protocol: raw, a slide's picture
+# takes seconds over ssh. Built again only when the version or the patch changes.
+presenterm_zlib() {
+    local version=0.16.1 patch=$DOTFILES/scripts/presenterm-zlib.patch src
+    local mark=~/.local/state/presenterm-zlib want
+    want="$version $(sha256sum <"$patch")"
+    [ -x ~/.cargo/bin/presenterm ] && [ "$(cat "$mark" 2>/dev/null)" = "$want" ] && return
+    src=$(mktemp -d)
+    curl -fsSL "https://static.crates.io/crates/presenterm/presenterm-$version.crate" | tar -xz -C "$src"
+    patch -d "$src/presenterm-$version" -p1 <"$patch"
+    "$cargo" install --locked --force --path "$src/presenterm-$version"
+    rm -rf "$src"
+    mkdir -p "${mark%/*}"
+    echo "$want" >"$mark"
+}
+
 # rtk (condenses command output for Claude, through a Bash hook), ast-grep and presenterm
 # (slides for scripts/deck). cargo skips what's already installed, so an update costs
 # nothing (add --force to upgrade them).
 step_cargo-tools() {
     local cargo=~/.cargo/bin/cargo
     [ -x "$cargo" ] || cargo=cargo # beam: Portage's Rust
-    "$cargo" install --locked ast-grep presenterm
+    "$cargo" install --locked ast-grep
+    presenterm_zlib
     "$cargo" install --locked --git https://github.com/rtk-ai/rtk rtk
     # The hook alone: RTK.md is linked from the dotfiles (step link). Then it runs through
     # scripts/rtk-hook, which leaves auto-mode sessions alone (see there); rtk init adds its
