@@ -398,7 +398,7 @@ EOF
 # agentd (in the handy repo) for the Handy app, published at https://handy-<name>.yashanand.dev
 # through a Cloudflare tunnel. Name: $AGENTD_NAME, else the last one used here, else the hostname.
 # Needs ~/.cloudflared/cert.pem (from the private image, or `cloudflared tunnel login`).
-# Safe to rerun: reuses the token and tunnel, rebuilds agentd and restarts it.
+# Safe to rerun: reuses the token and tunnel, installs the latest agentd and restarts it.
 step_agentd() {
     local conf=~/.config/agentd name tunnel host id creds cf
     mkdir -p "$conf" ~/.local/bin ~/.cloudflared
@@ -406,14 +406,12 @@ step_agentd() {
     name=${AGENTD_NAME:-$(cat "$conf/name" 2>/dev/null || hostname -s)}
     echo "$name" >"$conf/name"
     [ -s "$conf/token" ] || (umask 077 && openssl rand -hex 24 >"$conf/token")
-    # agentd lives in the handy repo (~/code/handy/agentd): build what's on its main
-    local src=~/code/handy
-    if [ -d "$src/.git" ]; then
-        git -C "$src" pull --ff-only -q || echo "Couldn't pull $src; building what's checked out" >&2
-    else
-        git clone -q https://github.com/yashanand1910/handy "$src"
+    # The relay's APNs key isn't agentd's: these machines push through the relay like any
+    # user's (the key stays in ~/.config/handy-relay, for ci/relay-lambda.sh and the image)
+    if [ -e "$conf/apns.p8" ]; then
+        mkdir -p -m 700 ~/.config/handy-relay
+        mv "$conf/apns.p8" "$conf/apns.env" ~/.config/handy-relay/ 2>/dev/null || true
     fi
-    (cd "$src/agentd" && go build -o ~/.local/bin/agentd .)
     # agentd's optional features (its settings.go), as this setup uses them
     cat >"$conf/config.json" <<'EOF'
 {
@@ -427,8 +425,6 @@ step_agentd() {
   }
 }
 EOF
-    ~/.local/bin/agentd install-hooks # Claude Code tells agentd about every session
-
     cf=$(command -v cloudflared)
     if [ ! -s ~/.cloudflared/cert.pem ]; then
         echo "No ~/.cloudflared/cert.pem: run 'cloudflared tunnel login', then rerun this step" >&2
@@ -454,20 +450,6 @@ EOF
     if [ -d /run/systemd/system ]; then
         local units=~/.config/systemd/user
         mkdir -p "$units"
-        cat >"$units/agentd.service" <<EOF
-[Unit]
-Description=agentd: Claude sessions for the Handy app
-
-[Service]
-ExecStart=%h/.local/bin/agentd
-# Restarts stop agentd only, never Claude sessions it resumed in the background
-KillMode=process
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=default.target
-EOF
         cat >"$units/handy-tunnel.service" <<EOF
 [Unit]
 Description=Cloudflare tunnel to agentd ($host)
@@ -483,16 +465,20 @@ WantedBy=default.target
 EOF
         sudo loginctl enable-linger "$USER" # keep running without a login session
         systemctl --user daemon-reload
-        systemctl --user enable handy-tunnel agentd
-        systemctl --user restart handy-tunnel agentd
+        systemctl --user enable handy-tunnel
+        systemctl --user restart handy-tunnel
     elif command -v openrc-run >/dev/null; then
-        openrc_service agentd "$HOME/.local/bin/agentd" ""
         openrc_service handy-tunnel "$cf" "--no-autoupdate tunnel --config $HOME/.cloudflared/handy.yml run"
     else
-        echo "No systemd or OpenRC: start ~/.local/bin/agentd and the tunnel yourself" >&2
+        echo "No systemd or OpenRC: start the tunnel yourself" >&2
     fi
 
-    echo "Handy: add machine '$name', URL https://$host, token in $conf/token"
+    # agentd itself the way any user gets it: the release, then setup (token, hooks, its
+    # service, restarted onto the new binary, and the pairing code)
+    curl -fsSL https://handy.yashanand.dev/install | sh -s -- "https://$host"
+    if [ ! -d /run/systemd/system ] && command -v openrc-run >/dev/null; then
+        openrc_service agentd "$HOME/.local/bin/agentd" ""
+    fi
 }
 
 for s in "$@"; do

@@ -17,7 +17,7 @@ main() {
 
     echo "==> Check"
     local missing=() f
-    for f in .config/agentd/token .config/agentd/apns.p8 .config/agentd/apns.env .cloudflared/cert.pem \
+    for f in .config/agentd/token .config/handy-relay/apns.p8 .config/handy-relay/apns.env .cloudflared/cert.pem \
         .oh-my-zsh/custom/env.zsh .ssh .gnupg/public.key .gnupg/private.key; do
         [ -e ~/"$f" ] || missing+=("~/$f")
     done

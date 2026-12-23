@@ -60,8 +60,9 @@ for p in .ssh .gnupg/public.key .gnupg/private.key .oh-my-zsh/custom/env.zsh .co
     mkdir -p "$tmp/$(dirname "$p")"
     sudo docker cp "$cid:$IMAGE_HOME/$p" "$tmp/$p"
 done
-# Handy: agentd's token and APNs key, and the Cloudflare login that creates tunnels
-for p in .config/agentd/token .config/agentd/apns.p8 .config/agentd/apns.env .cloudflared/cert.pem; do
+# Handy: agentd's token, the relay's APNs key, and the Cloudflare login that creates tunnels
+# (an image from before the relay key moved has it in .config/agentd: install.sh agentd moves it)
+for p in .config/agentd/token .config/agentd/apns.p8 .config/agentd/apns.env .config/handy-relay .cloudflared/cert.pem; do
     mkdir -p "$tmp/$(dirname "$p")"
     sudo docker cp "$cid:$IMAGE_HOME/$p" "$tmp/$p" 2>/dev/null || true
 done
@@ -85,9 +86,10 @@ mkdir -p ~/.config ~/.docker
 cp -rT "$tmp/.config/gh" ~/.config/gh
 cp "$tmp/.docker/config.json" ~/.docker/config.json
 
-mkdir -p ~/.config/agentd ~/.cloudflared
-chmod 700 ~/.config/agentd ~/.cloudflared
+mkdir -p ~/.config/agentd ~/.config/handy-relay ~/.cloudflared
+chmod 700 ~/.config/agentd ~/.config/handy-relay ~/.cloudflared
 cp -rT "$tmp/.config/agentd" ~/.config/agentd
+[ ! -d "$tmp/.config/handy-relay" ] || cp -rT "$tmp/.config/handy-relay" ~/.config/handy-relay
 cp -rT "$tmp/.cloudflared" ~/.cloudflared
 
 "$INSTALL" link nvim-plugins claude-history gateway

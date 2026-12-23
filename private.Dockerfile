@@ -21,15 +21,18 @@ docker login -u yashanand1910 --password-stdin < /run/secrets/dockerhub_key
 gh auth login -h github.com -p ssh --skip-ssh-key --with-token < /run/secrets/github_key
 EOT
 
-# Handy: agentd's shared token and APNs key, and the Cloudflare login (cert.pem) that lets
-# bootstrap create a tunnel per machine. Per-machine tunnel credentials stay out. The mounts
-# are root's (mode 700), so even checking for a file needs sudo
+# Handy: agentd's shared token, the relay's APNs key (for ci/relay-lambda.sh; agentd pushes
+# through the relay) and the Cloudflare login (cert.pem) that lets bootstrap create a tunnel
+# per machine. Per-machine tunnel credentials stay out. The mounts are root's (mode 700), so
+# even checking for a file needs sudo
 RUN --mount=type=bind,source=.config/agentd,target=/tmp/agentd \
+    --mount=type=bind,source=.config/handy-relay,target=/tmp/relay \
     --mount=type=bind,source=.cloudflared,target=/tmp/cloudflared <<EOT
 set -eux
-mkdir -p -m 700 .config/agentd .cloudflared
-for f in token apns.p8 apns.env; do
-    ! sudo test -e /tmp/agentd/$f || sudo install -m 600 -o ${USER} -g ${USER} /tmp/agentd/$f .config/agentd/
+mkdir -p -m 700 .config/agentd .config/handy-relay .cloudflared
+! sudo test -e /tmp/agentd/token || sudo install -m 600 -o ${USER} -g ${USER} /tmp/agentd/token .config/agentd/
+for f in apns.p8 apns.env; do
+    ! sudo test -e /tmp/relay/$f || sudo install -m 600 -o ${USER} -g ${USER} /tmp/relay/$f .config/handy-relay/
 done
 ! sudo test -e /tmp/cloudflared/cert.pem || sudo install -m 600 -o ${USER} -g ${USER} /tmp/cloudflared/cert.pem .cloudflared/
 EOT

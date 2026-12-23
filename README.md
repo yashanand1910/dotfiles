@@ -58,7 +58,7 @@ top of the script, and anything without a pin installs the latest release.
 | `nvim-plugins` | Installs and builds nvim's plugins (and updates them on reruns), so the first nvim doesn't have to |
 | `claude-history` | Syncs Claude Code project memory, transcripts and prompt history with every machine (see Claude history) |
 | `gateway` | Runs the model gateway as a service and points Claude Code at it (see Model gateway) |
-| `agentd` | Builds agentd and runs it, plus its Cloudflare tunnel, as services (agentd is in the [handy](https://github.com/yashanand1910/handy) repo, `~/code/handy`) |
+| `agentd` | Installs agentd the way any user does (the [handy](https://github.com/yashanand1910/handy) installer and `agentd setup`) with this setup's settings, plus its Cloudflare tunnel as a service |
 
 The steps up to `cloudflared` run as root and the rest as your user.
 
@@ -106,8 +106,9 @@ checkout. `update` builds it with `$HOME` as the context, so these need to exist
 - `~/.ssh/`
 - `~/.gnupg/public.key` and `~/.gnupg/private.key`
 - `~/.oh-my-zsh/custom/env.zsh`
-- `~/.config/agentd/` and `~/.cloudflared/`: only agentd's `token`, `apns.p8` and `apns.env`,
-  and Cloudflare's `cert.pem`, whichever exist (see the handy repo's `agentd/README.md`)
+- `~/.config/agentd/token`, `~/.config/handy-relay/` (the push relay's `apns.p8` and
+  `apns.env`, for the handy repo's `ci/relay-lambda.sh`; agentd itself pushes through the
+  relay like anyone's) and `~/.cloudflared/cert.pem`, whichever exist
 - `GITHUB_KEY` and `DOCKERHUB_KEY` in the environment (passed as build secrets, so they
   don't show up in `docker history`)
 
