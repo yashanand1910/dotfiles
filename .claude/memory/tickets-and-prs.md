@@ -2,6 +2,8 @@
 
 Yash has repeated these many times. Check every ticket/PR/commit against them before posting or editing.
 
+- **Search Linear for an existing ticket before filing one, always (2026-12-21)**: by key terms, open and recently closed. If one covers it, use or update it instead of filing a duplicate.
+- **Keep tickets and docs current with every change, always (2026-12-21)**: the Linear tickets (CED-2382's design-doc description included), the repos' own docs (cedana node docs/READMEs, propagator, helm chart) and the Token Factory docs are updated in the same task that changes behaviour. The main GitBook docs are updated only in a run with Yash.
 - **Linear ticket first**, with labels (one kind: Bug/Feature/Improvement + areas: GPU, Kubernetes, SLURM, CI/Test, Storage, UI…). One ticket per issue, shared by all PRs across repos.
 - **Ticket body:** one-line problem title; 2–3 plain sentences (what happens, why it matters, fix direction). No headers, bullet inventories, Problem/Done/Fix sections. No PR links: Linear auto-links via branch name.
 - **Branch:** the ticket's `gitBranchName`, for every PR of the ticket. Never rename a PR's head branch (it closes the PR).
