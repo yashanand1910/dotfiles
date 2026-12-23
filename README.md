@@ -21,7 +21,6 @@ Feel free to use it. Everything except the private image works without my keys.
 | `.claude/` | Global Claude Code instructions (linked into `~/.claude`) |
 | `scripts/install.sh` | Installs the environment, one step at a time; used by both the image and hosts |
 | `scripts/bootstrap`, `scripts/nuke` | Set up / tear down an Ubuntu host |
-| `gateway/` | The model gateway's config (see Model gateway) |
 | `scripts/` (rest) | Small desktop helpers (tmux, Hyprland, boot, browser) |
 | `Dockerfile`, `private.Dockerfile`, `entrypoint` | Dev images |
 | `update` | Bring this machine up to date: commit and push `.claude/memory`, pull, then apply (Ubuntu: every install step; elsewhere the user steps, listing missing tools) |
@@ -57,7 +56,6 @@ top of the script, and anything without a pin installs the latest release.
 | `link` | Symlinks this repo into `$HOME` (anything already there is moved to `*.bak`) |
 | `nvim-plugins` | Installs and builds nvim's plugins (and updates them on reruns), so the first nvim doesn't have to |
 | `claude-history` | Syncs Claude Code project memory, transcripts and prompt history with every machine (see Claude history) |
-| `gateway` | Runs the model gateway as a service and points Claude Code at it (see Model gateway) |
 | `agentd` | Installs agentd the way any user does (the [handy](https://github.com/yashanand1910/handy) installer and `agentd setup`) with this setup's settings, plus its Cloudflare tunnel as a service |
 
 The steps up to `cloudflared` run as root and the rest as your user.
@@ -190,26 +188,10 @@ it asks before committing them, otherwise it stops.
 
 ## Model gateway
 
-Every Claude Code session reaches its model through a local LiteLLM proxy,
-`scripts/gateway` on `127.0.0.1:7788` (the `gateway` step runs it as a service and sets
-`ANTHROPIC_BASE_URL` in `~/.claude/settings.json`). Claude models go to Anthropic unchanged,
-with the session's own login. Every other lab's models go through OpenRouter as
-`openrouter/<lab>/<model>` (its key is `OPENROUTER_API_KEY` in `env.zsh`, paid from its credit).
-
-- Its key is `~/.config/gateway/key`; Claude Code sends it in `x-litellm-api-key`.
-- LiteLLM runs from a venv in `~/.local/share/gateway`, pinned by `GATEWAY_LITELLM` in
-  `scripts/install.sh`.
-- The step restarts the gateway only when LiteLLM, its config or Claude Code's version
-  changed, since a restart interrupts requests in flight. If it doesn't come up, the step
-  takes the setting out again, so Claude Code talks to Anthropic directly.
-- Sessions on non-Claude models get auto mode's permission checks from the gateway
-  (`handy-reviewer`: GPT-6.2 Sol, then Gemini Flash on OpenRouter when ChatGPT's limit is hit),
-  so they don't need Anthropic's quota. Claude sessions keep Anthropic's own checks. A session
-  that stops getting those checks (after a Claude 429, say) makes its own classifier requests,
-  which go to `handy-classifier` (`CLAUDE_CODE_AUTO_MODE_MODEL`): Sonnet, then Gemini Flash
-  when Claude's limit is hit, so auto mode keeps working (each check then takes 20–40 s).
-  With no verdict, an action that needs one is blocked or asks.
-- Logs: `journalctl --user -u gateway` (beam: `/var/log/gateway.log`).
+Other labs' models come from agentd's model gateway (`"gateway": true` in the `config.json`
+the `agentd` step writes), as for any user: see the handy repo's
+[Other models](https://handy.yashanand.dev/docs/models). Its OpenRouter key is
+`OPENROUTER_API_KEY` in `env.zsh`.
 
 ## Presentations
 

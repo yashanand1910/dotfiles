@@ -92,7 +92,7 @@ cp -rT "$tmp/.config/agentd" ~/.config/agentd
 [ ! -d "$tmp/.config/handy-relay" ] || cp -rT "$tmp/.config/handy-relay" ~/.config/handy-relay
 cp -rT "$tmp/.cloudflared" ~/.cloudflared
 
-"$INSTALL" link nvim-plugins claude-history gateway
+"$INSTALL" link nvim-plugins claude-history
 git -C "$DOTFILES" remote set-url origin "git@github.com:$REPO.git"
 sudo chsh -s "$(command -v zsh)" "$USER"
 # The user manager (and agentd, and its tmux and claude) started with the old shell
