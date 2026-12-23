@@ -70,7 +70,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Global memory
 
-Yash's standing preferences, for every project. Save new cross-project preferences here, not in project memory.
+Yash's standing preferences, for every project. Save new cross-project preferences here, not in project memory, and commit and push the memory file in `~/code/dotfiles` (branch `stable`) as soon as you save it, staging only that file: an uncommitted one blocks publishing from the app.
 
 @memory/working-style.md
 @memory/tickets-and-prs.md

@@ -1,0 +1,2 @@
+# memory edited on two machines keeps both sides
+.claude/memory/*.md merge=union

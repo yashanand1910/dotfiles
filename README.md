@@ -23,7 +23,7 @@ Feel free to use it. Everything except the private image works without my keys.
 | `gateway/` | The model gateway's config (see Model gateway) |
 | `scripts/` (rest) | Small desktop helpers (tmux, Hyprland, boot, browser) |
 | `Dockerfile`, `private.Dockerfile`, `entrypoint` | Dev images |
-| `update` | Bring this machine up to date: pull, then apply (Ubuntu: every install step; elsewhere the user steps, listing missing tools) |
+| `update` | Bring this machine up to date: commit and push `.claude/memory`, pull, then apply (Ubuntu: every install step; elsewhere the user steps, listing missing tools) |
 | `push` | Commit and push this checkout's config (asks before committing) |
 | `publish` | `push`, `update`, then build and push both images |
 | `gentoo/`, `etc/` | Kernel config, `make.conf`, OpenRC hooks |
@@ -236,7 +236,8 @@ for recent regressions, `/handy-sweep reliability fix` to inspect and plan fixes
 
 ## Claude history
 
-Global memory and instructions (`.claude/`) are in this repo. Each project's memory, the
+Global memory and instructions (`.claude/`) are in this repo (`./update` commits and pushes
+memory edits, and a file edited on two machines keeps both sides). Each project's memory, the
 session transcripts and the prompt history (`~/.claude/projects`, `~/.claude/history.jsonl`)
 sync through the private repo `yashanand1910/claude-history` instead: `scripts/claude-history`
 (the `claude-history` step) commits this machine's, merges every other machine's and pushes.
