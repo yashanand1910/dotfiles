@@ -276,6 +276,8 @@ step_link() {
     for f in "$DOTFILES"/.config/*; do
         link "$f" ~/.config/"$(basename "$f")"
     done
+    # btop rewrites its config on quit (each version its own way), so what's tracked is a copy
+    cp "$DOTFILES/.config/btop/btop.conf.default" "$DOTFILES/.config/btop/btop.conf"
     for f in .gitconfig .gitignore .vimrc .zshrc .tmux.conf; do
         link "$DOTFILES/$f" ~/"$f"
     done

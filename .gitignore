@@ -11,3 +11,6 @@ test*.py
 
 # ai
 *.log
+
+# written by btop; install.sh link copies btop.conf.default over it
+/.config/btop/btop.conf

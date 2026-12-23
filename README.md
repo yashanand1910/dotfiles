@@ -15,6 +15,7 @@ Feel free to use it. Everything except the private image works without my keys.
 | `.tmux.conf` | tmux config (plugins via tpm) |
 | `.config/nvim/` | Neovim config, see `init.lua` |
 | `.config/{hypr,kitty,mako,tofi,btop,qutebrowser}/` | Desktop configs |
+| `.config/btop/btop.conf.default` | btop's settings, copied over `btop.conf` on each update (edit this one) |
 | `.config/presenterm/` | Slides config for `scripts/deck` |
 | `.gitconfig`, `.gitignore`, `.vimrc` | Misc dotfiles |
 | `.claude/` | Global Claude Code instructions (linked into `~/.claude`) |
