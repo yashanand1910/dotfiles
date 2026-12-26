@@ -44,6 +44,8 @@ ENV PROMPT_CTX="dev"
 RUN install.sh tmux
 RUN install.sh rust
 RUN install.sh claude
+# cargo-tools builds presenterm with it; the rest of the dotfiles come later
+COPY --chown=${USER}:${USER} scripts/presenterm-zlib.patch code/dotfiles/scripts/
 RUN install.sh cargo-tools
 RUN install.sh aws-toolkit
 
